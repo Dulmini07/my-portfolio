@@ -178,37 +178,11 @@ header.scrolled{
   .meta-grid{ grid-template-columns:1fr; }
 }
 
-/* Viewer Controls Toolbar */
-.viewer-toolbar{
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
-  max-width:1440px; margin:0 auto 16px; padding:0 24px;
-}
-.toolbar-hint{
-  display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text-dim);
-}
-.toolbar-hint svg{ width:16px; height:16px; color:var(--accent-glow); flex-shrink:0; }
-.toolbar-btn{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:8px 18px; border-radius:30px;
-  background:rgba(255,255,255,0.04); border:1px solid var(--border);
-  font-size:.84rem; font-weight:600; color:var(--text);
-  transition:all .3s var(--ease);
-}
-.toolbar-btn:hover{
-  border-color:var(--accent-1); color:#fff;
-  background:rgba(238,6,97,0.12);
-}
-.toolbar-btn svg{ width:15px; height:15px; }
-
 /* Case Study Seamless Multi-Slice Presentation Container */
 .case-container{
   position:relative; z-index:2;
-  max-width:1440px; margin:0 auto 80px;
+  max-width:960px; margin:0 auto 80px;
   padding:0 20px;
-  transition:max-width .4s var(--ease);
-}
-.case-container.expanded{
-  max-width:1600px; padding:0 10px;
 }
 
 .case-frame{
@@ -312,7 +286,7 @@ header.scrolled{
 /* Bottom Project Footer / Navigation */
 .case-footer-nav{
   position:relative; z-index:2;
-  max-width:1440px; margin:0 auto 80px;
+  max-width:960px; margin:0 auto 80px;
   padding:0 20px;
   display:grid; grid-template-columns:repeat(2, 1fr); gap:20px;
 }
@@ -404,19 +378,6 @@ footer a:hover{ color:var(--accent-glow); }
     </div>
   </div>
 </section>
-
-<!-- Viewer Controls Toolbar -->
-<div class="viewer-toolbar">
-  <div class="toolbar-hint">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
-    <span>Click any section to inspect up close in full vector detail</span>
-  </div>
-
-  <button class="toolbar-btn" id="expandToggleBtn" title="Toggle wider reading width">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-    <span id="expandBtnText">Expand Width</span>
-  </button>
-</div>
 
 <!-- Full Case Study Visual Presentation (Seamless Ultra-HD Vector Slices) -->
 <main class="case-container" id="caseContainer">
@@ -581,16 +542,6 @@ window.addEventListener('scroll', () => {
 
 backToTop.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-/* Expand Width Toggle */
-const expandToggleBtn = document.getElementById('expandToggleBtn');
-const expandBtnText = document.getElementById('expandBtnText');
-const caseContainer = document.getElementById('caseContainer');
-
-expandToggleBtn.addEventListener('click', () => {
-  const isExpanded = caseContainer.classList.toggle('expanded');
-  expandBtnText.textContent = isExpanded ? 'Standard Width' : 'Expand Width';
 });
 
 /* Interactive Lightbox / Zoom-in Modal */
