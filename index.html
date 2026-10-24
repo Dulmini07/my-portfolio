@@ -96,7 +96,7 @@ section{ position:relative; padding:var(--section-pad) 8vw; }
   display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px;
   transition:opacity .7s var(--ease), visibility .7s var(--ease);
 }
-#loader.hidden{ opacity:0; visibility:hidden; }
+#loader.hidden{ opacity:0; visibility:hidden; pointer-events:none !important; }
 .loader-mark{
   font-family:var(--font-display); font-weight:700; font-size:2rem; letter-spacing:2px;
   background:linear-gradient(135deg,var(--accent-1),var(--accent-2));
@@ -329,6 +329,94 @@ header.intro-hidden{
 @keyframes floatArrow {
   0%, 100% { transform: translateY(0); opacity: 0.75; }
   50% { transform: translateY(7px); opacity: 1; }
+}
+
+/* Cinematic Sound Toggle */
+.cinematic-sound-toggle {
+  position: absolute;
+  top: 32px;
+  right: 36px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: 30px;
+  background: rgba(14, 14, 18, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(222, 5, 91, 0.45);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(222, 5, 91, 0.2);
+  color: #F5F5F5;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease, background .25s ease, opacity .35s ease;
+  user-select: none;
+}
+
+.cinematic-sound-toggle:hover {
+  border-color: #DE055B;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 24px rgba(222, 5, 91, 0.45);
+  transform: translateY(-2px);
+  color: #FFFFFF;
+}
+
+.cinematic-sound-toggle .sound-wave-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #DE055B;
+  transition: transform .2s ease;
+}
+
+.cinematic-sound-toggle:hover .sound-wave-icon {
+  transform: scale(1.1);
+}
+
+.cinematic-sound-toggle .icon-sound-on {
+  display: none;
+}
+
+.cinematic-sound-toggle .icon-sound-off {
+  display: block;
+}
+
+.cinematic-sound-toggle.is-playing {
+  border-color: #DE055B;
+  background: rgba(22, 14, 20, 0.92);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 22px rgba(222, 5, 91, 0.38);
+}
+
+.cinematic-sound-toggle.is-playing .icon-sound-on {
+  display: block;
+  animation: soundWavePulse 1.6s ease-in-out infinite;
+}
+
+.cinematic-sound-toggle.is-playing .icon-sound-off {
+  display: none;
+}
+
+.cinematic-sound-toggle.is-playing .sound-toggle-state {
+  color: #DE055B;
+}
+
+@keyframes soundWavePulse {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); filter: drop-shadow(0 0 6px #FF3D82); }
+}
+
+@media(max-width: 768px) {
+  .cinematic-sound-toggle {
+    top: 20px;
+    right: 20px;
+    padding: 7px 14px;
+    font-size: 0.75rem;
+    gap: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -919,6 +1007,23 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
     </div>
 
     <div class="cinematic-fade-overlay" id="cinematicFadeOverlay"></div>
+
+    <!-- Sound ON / OFF Toggle -->
+    <button type="button" class="cinematic-sound-toggle is-muted" id="cinematicSoundToggle" aria-label="Turn sound on" title="Toggle intro sound">
+      <span class="sound-wave-icon" aria-hidden="true">
+        <svg class="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <svg class="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </span>
+      <span class="sound-toggle-text">Sound <strong class="sound-toggle-state">OFF</strong></span>
+    </button>
 
     <div class="cinematic-prompt" id="cinematicPrompt" role="button" tabindex="0" aria-label="Scroll to explore portfolio">
       <div class="cinematic-badge">
@@ -1549,12 +1654,63 @@ for (let i = 0; i < 26; i++){
   const frame = document.getElementById('cinematic-video-frame');
   const video = document.getElementById('cinematic-video');
   const prompt = document.getElementById('cinematicPrompt');
+  const soundToggle = document.getElementById('cinematicSoundToggle');
+  const soundStateText = soundToggle ? soundToggle.querySelector('.sound-toggle-state') : null;
   const fadeOverlay = document.getElementById('cinematicFadeOverlay');
   const bloom = document.getElementById('cinematicBloom');
   const header = document.getElementById('header');
   const laptopWrapper = document.getElementById('cinematic-laptop-wrapper');
 
   if (!track || !stage || !frame || !video) return;
+
+  let userAudioEnabled = false;
+
+  function updateSoundUI(isPlaying) {
+    if (!soundToggle) return;
+    if (isPlaying) {
+      soundToggle.classList.add('is-playing');
+      soundToggle.classList.remove('is-muted');
+      soundToggle.setAttribute('aria-label', 'Turn sound off');
+      soundToggle.setAttribute('title', 'Sound: On');
+      if (soundStateText) soundStateText.textContent = 'ON';
+    } else {
+      soundToggle.classList.remove('is-playing');
+      soundToggle.classList.add('is-muted');
+      soundToggle.setAttribute('aria-label', 'Turn sound on');
+      soundToggle.setAttribute('title', 'Sound: Off');
+      if (soundStateText) soundStateText.textContent = 'OFF';
+    }
+  }
+
+  function toggleSound(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (video.muted) {
+      video.muted = false;
+      video.volume = 1;
+      userAudioEnabled = true;
+      video.play().then(() => {
+        updateSoundUI(true);
+      }).catch(() => {
+        updateSoundUI(false);
+      });
+    } else {
+      video.muted = true;
+      userAudioEnabled = false;
+      updateSoundUI(false);
+    }
+  }
+
+  if (soundToggle) {
+    soundToggle.addEventListener('click', toggleSound);
+    soundToggle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        toggleSound(e);
+      }
+    });
+  }
 
   function layoutLaptopWrapper() {
     if (!laptopWrapper) return;
@@ -1733,6 +1889,24 @@ for (let i = 0; i < 26; i++){
       prompt.style.pointerEvents = promptOpacity <= 0.05 ? 'none' : 'auto';
     }
 
+    // Sound toggle fades out as zoom commences
+    if (soundToggle) {
+      const soundToggleOpacity = Math.max(0, 1 - p * 4.5);
+      soundToggle.style.opacity = soundToggleOpacity.toFixed(3);
+      soundToggle.style.transform = `translateY(${(-p * 20).toFixed(1)}px)`;
+      soundToggle.style.pointerEvents = soundToggleOpacity <= 0.05 ? 'none' : 'auto';
+    }
+
+    // Smooth audio volume fade during zoom transition
+    if (userAudioEnabled && !video.muted) {
+      if (p > 0.74) {
+        const audioVol = Math.max(0, 1 - (p - 0.74) / 0.22);
+        video.volume = audioVol;
+      } else {
+        video.volume = 1;
+      }
+    }
+
     // Bloom effect around laptop screen as camera zooms close
     if (bloom) {
       let bloomOpacity = 0;
@@ -1762,8 +1936,14 @@ for (let i = 0; i < 26; i++){
     // Hide stage when completely passed so it never blocks portfolio interactions
     if (p >= 0.99) {
       stage.classList.add('is-passed');
+      if (!video.paused) {
+        video.pause();
+      }
     } else {
       stage.classList.remove('is-passed');
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
     }
 
     // Navbar visibility
