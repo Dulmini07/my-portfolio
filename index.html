@@ -200,6 +200,37 @@ header.intro-hidden{
   }
 }
 
+.cinematic-laptop-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.cinematic-laptop-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1883px;
+  height: 860px;
+  transform-origin: 0 0;
+  transform: matrix3d(0.07718588, 0.03144752, 0, 0.00006291, 0.04297707, 0.13193112, 0, 0.00000682, 0, 0, 1, 0, 42, 566, 0, 1);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(222, 5, 91, 0.28);
+}
+
+.laptop-screen-content {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
 .cinematic-overlay {
   position: absolute;
   inset: 0;
@@ -878,6 +909,11 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
       <video id="cinematic-video" class="cinematic-video" autoplay muted loop playsinline preload="auto">
         <source src="Woman_sitting_at_desk_in_1080p_20261024174223.mp4" type="video/mp4">
       </video>
+      <div id="cinematic-laptop-wrapper" class="cinematic-laptop-wrapper">
+        <div class="cinematic-laptop-screen">
+          <img src="Screenshot 2026-10-24 185537.png" alt="Dulmini Abeyweera Portfolio" class="laptop-screen-content">
+        </div>
+      </div>
       <div class="cinematic-overlay"></div>
       <div class="cinematic-bloom" id="cinematicBloom"></div>
     </div>
@@ -1516,8 +1552,50 @@ for (let i = 0; i < 26; i++){
   const fadeOverlay = document.getElementById('cinematicFadeOverlay');
   const bloom = document.getElementById('cinematicBloom');
   const header = document.getElementById('header');
+  const laptopWrapper = document.getElementById('cinematic-laptop-wrapper');
 
   if (!track || !stage || !frame || !video) return;
+
+  function layoutLaptopWrapper() {
+    if (!laptopWrapper) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isMobile = vw <= 768;
+    const videoAspect = 1920 / 1080;
+    const screenAspect = vw / vh;
+
+    let renderedW, renderedH, offsetX, offsetY;
+
+    if (isMobile) {
+      if (screenAspect > videoAspect) {
+        renderedW = vw;
+        renderedH = vw / videoAspect;
+        offsetX = 0;
+        offsetY = (vh - renderedH) * 0.5;
+      } else {
+        renderedH = vh;
+        renderedW = vh * videoAspect;
+        offsetX = (vw - renderedW) * 0.18;
+        offsetY = 0;
+      }
+    } else {
+      if (screenAspect > videoAspect) {
+        renderedW = vw;
+        renderedH = vw / videoAspect;
+        offsetX = 0;
+        offsetY = (vh - renderedH) * 0.5;
+      } else {
+        renderedH = vh;
+        renderedW = vh * videoAspect;
+        offsetX = (vw - renderedW) * 0.5;
+        offsetY = 0;
+      }
+    }
+
+    const scale = renderedW / 1920;
+    laptopWrapper.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale.toFixed(6)})`;
+    laptopWrapper.style.transformOrigin = '0 0';
+  }
 
   // Autoplay safeguard for strict browser policies
   const playVideo = () => {
@@ -1699,9 +1777,13 @@ for (let i = 0; i < 26; i++){
   }
 
   window.addEventListener('scroll', updateTarget, { passive: true });
-  window.addEventListener('resize', updateTarget, { passive: true });
+  window.addEventListener('resize', () => {
+    layoutLaptopWrapper();
+    updateTarget();
+  }, { passive: true });
 
   // Initial call
+  layoutLaptopWrapper();
   updateTarget();
 })();
 </script>
