@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dulmini Abeyweera â€” UX/UI Designer</title>
+<title>Dulmini Abeyweera — UX/UI Designer</title>
 <meta name="description" content="Portfolio of Dulmini Abeyweera, UX/UI & Product Designer.">
 
 <!-- ============================================================
@@ -24,6 +24,7 @@
   --accent-1:#EE0661;   /* reference pink */
   --accent-2:#C40450;   /* deep pink      */
   --accent-glow:#FF3D82;
+  --accent-cinematic:#DE055B; /* cinematic accent */
   --text:#F5F5F5;
   --text-dim:#B0B0B8;
   --border:rgba(255,255,255,0.08);
@@ -136,6 +137,189 @@ header.scrolled{
   padding:16px 8vw; background:rgba(0,0,0,.75); backdrop-filter:blur(16px);
   border-bottom:1px solid var(--border);
 }
+header.intro-hidden{
+  opacity:0; pointer-events:none; transform:translateY(-24px);
+}
+
+/* =========================================================================
+   CINEMATIC INTRO — SCROLL-CONTROLLED ZOOM
+   ========================================================================= */
+.cinematic-track {
+  position: relative;
+  width: 100%;
+  height: 260vh;
+  margin-bottom: -100vh;
+  background: transparent;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.cinematic-stage {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000000;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.cinematic-stage.is-passed {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.cinematic-video-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.cinematic-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  filter: contrast(1.06) brightness(0.96);
+}
+
+@media(max-width: 768px) {
+  .cinematic-video {
+    object-position: 18% center;
+  }
+}
+
+.cinematic-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.65) 100%),
+              linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, transparent 22%, transparent 72%, rgba(0,0,0,0.85) 100%);
+}
+
+.cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 110px rgba(0,0,0,0.85);
+}
+
+.cinematic-bloom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 5.5% 56.5%, rgba(222, 5, 91, 0.32) 0%, rgba(255, 61, 130, 0.14) 28%, transparent 62%);
+  mix-blend-mode: screen;
+  transition: opacity .15s ease-out;
+}
+
+@media(max-width: 768px) {
+  .cinematic-bloom {
+    background: radial-gradient(circle at 18% 56.5%, rgba(222, 5, 91, 0.35) 0%, rgba(255, 61, 130, 0.16) 30%, transparent 65%);
+  }
+}
+
+.cinematic-fade-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000000;
+  opacity: 0;
+  will-change: opacity;
+  z-index: 5;
+}
+
+.cinematic-prompt {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+  cursor: pointer;
+  transition: opacity .35s var(--ease), transform .35s var(--ease);
+  user-select: none;
+}
+
+.cinematic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 30px;
+  background: rgba(10, 10, 10, 0.68);
+  border: 1px solid rgba(222, 5, 91, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(222, 5, 91, 0.18);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #F5F5F5;
+  transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.cinematic-badge:hover {
+  border-color: #DE055B;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.7), 0 0 28px rgba(222, 5, 91, 0.4);
+  transform: translateY(-2px);
+}
+
+.cinematic-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #DE055B;
+  box-shadow: 0 0 10px #DE055B;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 14px #FF3D82; }
+}
+
+.cinematic-arrow {
+  color: #DE055B;
+  animation: floatArrow 2s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 8px rgba(222, 5, 91, 0.5));
+}
+
+@keyframes floatArrow {
+  0%, 100% { transform: translateY(0); opacity: 0.75; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-track {
+    height: auto;
+  }
+  .cinematic-stage {
+    display: none;
+  }
+  header.intro-hidden {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
 .logo{
   font-family:var(--font-display); font-weight:700; font-size:1.3rem; letter-spacing:.5px;
 }
@@ -196,6 +380,7 @@ header.scrolled{
    6. HERO
    ========================================================================= */
 .hero{
+  position:relative; z-index:10;
   min-height:100vh; display:flex; align-items:center; justify-content:center;
   padding-top:150px; padding-bottom:90px; gap:40px;
 }
@@ -691,6 +876,36 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
 </header>
 
 <!-- ============================================================
+     CINEMATIC INTRO — SCROLL-CONTROLLED ZOOM
+     ============================================================ -->
+<div id="cinematic-track" class="cinematic-track">
+  <div id="cinematic-stage" class="cinematic-stage">
+    <div id="cinematic-video-frame" class="cinematic-video-frame">
+      <video id="cinematic-video" class="cinematic-video" autoplay muted loop playsinline preload="auto">
+        <source src="Woman_sitting_at_desk_in_1080p_20261024174223.mp4" type="video/mp4">
+      </video>
+      <div class="cinematic-overlay"></div>
+      <div class="cinematic-bloom" id="cinematicBloom"></div>
+      <div class="cinematic-vignette"></div>
+    </div>
+
+    <div class="cinematic-fade-overlay" id="cinematicFadeOverlay"></div>
+
+    <div class="cinematic-prompt" id="cinematicPrompt" role="button" tabindex="0" aria-label="Scroll to explore portfolio">
+      <div class="cinematic-badge">
+        <span class="cinematic-badge-dot"></span>
+        <span>Scroll to explore</span>
+      </div>
+      <div class="cinematic-arrow">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 10l5 5 5-5"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
      HERO
      ============================================================ -->
 <section id="home" class="hero">
@@ -698,7 +913,7 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
     <div class="hero-copy reveal left">
       <h1>Hi, I'm <span class="grad">Dulmini<br>Abeyweera</span></h1>
       <div class="role-line"><span class="im-a">I'm a</span><span id="typedRole">&nbsp;</span><span class="type-cursor"></span></div>
-      <p class="desc">I design intuitive digital products that balance beauty and usability â€” turning complex problems into simple, delightful experiences for people to love.</p>
+      <p class="desc">I design intuitive digital products that balance beauty and usability &mdash; turning complex problems into simple, delightful experiences for people to love.</p>
       <div class="hero-actions">
         <a href="#" class="btn btn-primary" data-ripple>Download CV</a>
         <a href="#contact" class="btn btn-outline" data-ripple>Contact Me</a>
@@ -1081,13 +1296,13 @@ function animateRing(){
 }
 animateRing();
 
-document.querySelectorAll('a, button, .btn, input, textarea, .skill-card, .project-card').forEach(el => {
+document.querySelectorAll('a, button, .btn, input, textarea, .skill-card, .project-card, .cinematic-prompt, .cinematic-badge').forEach(el => {
   el.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
   el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
 });
 
 /* =========================================================================
-   NAVBAR â€” scroll state, active link, mobile menu
+   NAVBAR — scroll state, active link, mobile menu
    ========================================================================= */
 const header = document.getElementById('header');
 const navLinks = document.getElementById('navLinks');
@@ -1104,8 +1319,11 @@ document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click
 }));
 
 window.addEventListener('scroll', () => {
-  header.classList.toggle('scrolled', window.scrollY > 40);
-  backToTop.classList.toggle('show', window.scrollY > 500);
+  const introTrackEl = document.getElementById('cinematic-track');
+  const introEnd = introTrackEl ? (introTrackEl.offsetHeight - window.innerHeight) : 0;
+  
+  header.classList.toggle('scrolled', window.scrollY > introEnd + 30);
+  backToTop.classList.toggle('show', window.scrollY > introEnd + 450);
 
   const doc = document.documentElement;
   const pct = (doc.scrollTop) / (doc.scrollHeight - doc.clientHeight) * 100;
@@ -1289,6 +1507,207 @@ for (let i = 0; i < 26; i++){
   p.style.animationDelay = (Math.random() * 12) + 's';
   particleField.appendChild(p);
 }
+
+/* =========================================================================
+   CINEMATIC INTRO — SCROLL-CONTROLLED ZOOM CONTROLLER
+   ========================================================================= */
+(function(){
+  const track = document.getElementById('cinematic-track');
+  const stage = document.getElementById('cinematic-stage');
+  const frame = document.getElementById('cinematic-video-frame');
+  const video = document.getElementById('cinematic-video');
+  const prompt = document.getElementById('cinematicPrompt');
+  const fadeOverlay = document.getElementById('cinematicFadeOverlay');
+  const bloom = document.getElementById('cinematicBloom');
+  const header = document.getElementById('header');
+
+  if (!track || !stage || !frame || !video) return;
+
+  // Autoplay safeguard for strict browser policies
+  const playVideo = () => {
+    video.play().catch(() => {});
+  };
+  playVideo();
+  ['click', 'touchstart', 'scroll', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, playVideo, { once: true, passive: true });
+  });
+
+  // Clicking / pressing Enter on "Scroll to explore" glides past intro
+  if (prompt) {
+    const skipIntro = () => {
+      const maxScroll = track.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: maxScroll + 10, behavior: 'smooth' });
+    };
+    prompt.addEventListener('click', skipIntro);
+    prompt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        skipIntro();
+      }
+    });
+  }
+
+  // Calculate laptop screen origin based on viewport & video aspect
+  function getLaptopOrigin() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isMobile = vw <= 768;
+
+    const videoAspect = 1920 / 1080;
+    const screenAspect = vw / vh;
+
+    let renderedW, renderedH, offsetX, offsetY;
+
+    if (isMobile) {
+      if (screenAspect > videoAspect) {
+        renderedW = vw;
+        renderedH = vw / videoAspect;
+        offsetX = 0;
+        offsetY = (vh - renderedH) * 0.5;
+      } else {
+        renderedH = vh;
+        renderedW = vh * videoAspect;
+        offsetX = (vw - renderedW) * 0.18; // anchored towards left desk
+        offsetY = 0;
+      }
+      const laptopX = offsetX + 0.055 * renderedW;
+      const laptopY = offsetY + 0.565 * renderedH;
+      return {
+        x0: Math.max(0.08, Math.min(0.42, laptopX / vw)),
+        y0: Math.max(0.35, Math.min(0.70, laptopY / vh)),
+        maxScale: 5.6
+      };
+    } else {
+      if (screenAspect > videoAspect) {
+        renderedW = vw;
+        renderedH = vw / videoAspect;
+        offsetX = 0;
+        offsetY = (vh - renderedH) * 0.5;
+      } else {
+        renderedH = vh;
+        renderedW = vh * videoAspect;
+        offsetX = (vw - renderedW) * 0.5;
+        offsetY = 0;
+      }
+      const laptopX = offsetX + 0.055 * renderedW;
+      const laptopY = offsetY + 0.565 * renderedH;
+      return {
+        x0: Math.max(0.035, Math.min(0.24, laptopX / vw)),
+        y0: Math.max(0.40, Math.min(0.68, laptopY / vh)),
+        maxScale: 6.8
+      };
+    }
+  }
+
+  let targetP = 0;
+  let currentP = 0;
+  let isTicking = false;
+
+  function updateTarget() {
+    const maxScroll = track.offsetHeight - window.innerHeight;
+    if (maxScroll <= 0) {
+      targetP = 1;
+    } else {
+      targetP = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    }
+    if (!isTicking) {
+      isTicking = true;
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function tick() {
+    const diff = targetP - currentP;
+    if (Math.abs(diff) < 0.0006) {
+      currentP = targetP;
+    } else {
+      currentP += diff * 0.14;
+    }
+
+    render(currentP);
+
+    if (currentP !== targetP) {
+      requestAnimationFrame(tick);
+    } else {
+      isTicking = false;
+    }
+  }
+
+  function render(p) {
+    const origin = getLaptopOrigin();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Cinematic easing curve: smooth acceleration into the laptop
+    const easedZoom = Math.pow(p, 1.7);
+    const scale = 1 + (origin.maxScale - 1) * easedZoom;
+
+    // Target position moves laptop center smoothly towards viewport center (50%, 50%)
+    const targetX = (origin.x0 + easedZoom * (0.5 - origin.x0)) * vw;
+    const targetY = (origin.y0 + easedZoom * (0.5 - origin.y0)) * vh;
+
+    const tx = targetX - scale * origin.x0 * vw;
+    const ty = targetY - scale * origin.y0 * vh;
+
+    frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+    // Prompt badge fades out quickly
+    if (prompt) {
+      const promptOpacity = Math.max(0, 1 - p * 5.5);
+      prompt.style.opacity = promptOpacity.toFixed(3);
+      prompt.style.transform = `translateX(-50%) translateY(${(p * 35).toFixed(1)}px)`;
+      prompt.style.pointerEvents = promptOpacity <= 0.05 ? 'none' : 'auto';
+    }
+
+    // Bloom effect around laptop screen as camera zooms close
+    if (bloom) {
+      let bloomOpacity = 0;
+      if (p > 0.42 && p < 0.88) {
+        bloomOpacity = Math.sin(((p - 0.42) / 0.46) * Math.PI) * 0.85;
+      }
+      bloom.style.opacity = bloomOpacity.toFixed(3);
+    }
+
+    // Smooth blackout fade overlay
+    if (fadeOverlay) {
+      let fadeOpacity = 0;
+      if (p > 0.68) {
+        fadeOpacity = Math.min(1, (p - 0.68) / 0.28);
+      }
+      fadeOverlay.style.opacity = fadeOpacity.toFixed(3);
+    }
+
+    // Bedroom video frame dissolves away
+    if (p > 0.76) {
+      const videoOpacity = Math.max(0, 1 - (p - 0.76) / 0.22);
+      frame.style.opacity = videoOpacity.toFixed(3);
+    } else {
+      frame.style.opacity = '1';
+    }
+
+    // Hide stage when completely passed so it never blocks portfolio interactions
+    if (p >= 0.99) {
+      stage.classList.add('is-passed');
+    } else {
+      stage.classList.remove('is-passed');
+    }
+
+    // Navbar visibility
+    if (header) {
+      if (p < 0.82) {
+        header.classList.add('intro-hidden');
+      } else {
+        header.classList.remove('intro-hidden');
+      }
+    }
+  }
+
+  window.addEventListener('scroll', updateTarget, { passive: true });
+  window.addEventListener('resize', updateTarget, { passive: true });
+
+  // Initial call
+  updateTarget();
+})();
 </script>
 </body>
 </html>
