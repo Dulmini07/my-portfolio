@@ -66,7 +66,9 @@ section{ position:relative; padding:var(--section-pad) 8vw; }
   position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
   border-radius:50%; transform:translate(-50%,-50%);
   transition:opacity .3s ease;
+  opacity:0;
 }
+.cursor-dot.visible, .cursor-ring.visible{ opacity:1; }
 .cursor-dot{ width:6px; height:6px; background:var(--accent-2); }
 .cursor-ring{
   width:36px; height:36px; border:1px solid rgba(238,6,97,.6);
@@ -80,10 +82,11 @@ section{ position:relative; padding:var(--section-pad) 8vw; }
 /* Cursor glow that follows the mouse across the whole page */
 .cursor-glow{
   position:fixed; top:0; left:0; width:500px; height:500px; z-index:1;
-  pointer-events:none; border-radius:50%; transform:translate(-50%,-50%);
+  pointer-events:none; border-radius:50%;
   background:radial-gradient(circle, rgba(238,6,97,.10) 0%, rgba(196,4,80,.05) 40%, transparent 70%);
-  transition:transform .15s ease-out; will-change:transform;
+  opacity:0; transition:opacity .4s ease; will-change:transform;
 }
+.cursor-glow.visible{ opacity:1; }
 
 /* =========================================================================
    2. LOADER
@@ -138,7 +141,8 @@ header.scrolled{
   border-bottom:1px solid var(--border);
 }
 header.intro-hidden{
-  opacity:0; pointer-events:none; transform:translateY(-24px);
+  opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-24px);
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
 }
 
 /* =========================================================================
@@ -188,7 +192,6 @@ header.intro-hidden{
   object-fit: cover;
   object-position: center center;
   display: block;
-  filter: contrast(1.06) brightness(0.96);
 }
 
 @media(max-width: 768px) {
@@ -201,15 +204,8 @@ header.intro-hidden{
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.65) 100%),
-              linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, transparent 22%, transparent 72%, rgba(0,0,0,0.85) 100%);
-}
-
-.cinematic-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 110px rgba(0,0,0,0.85);
+  background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.55) 100%),
+              linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, transparent 22%, transparent 72%, rgba(0,0,0,0.75) 100%);
 }
 
 .cinematic-bloom {
@@ -217,14 +213,13 @@ header.intro-hidden{
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 5.5% 56.5%, rgba(222, 5, 91, 0.32) 0%, rgba(255, 61, 130, 0.14) 28%, transparent 62%);
-  mix-blend-mode: screen;
+  background: radial-gradient(circle at 5.5% 56.5%, rgba(222, 5, 91, 0.28) 0%, rgba(255, 61, 130, 0.12) 28%, transparent 60%);
   transition: opacity .15s ease-out;
 }
 
 @media(max-width: 768px) {
   .cinematic-bloom {
-    background: radial-gradient(circle at 18% 56.5%, rgba(222, 5, 91, 0.35) 0%, rgba(255, 61, 130, 0.16) 30%, transparent 65%);
+    background: radial-gradient(circle at 18% 56.5%, rgba(222, 5, 91, 0.3) 0%, rgba(255, 61, 130, 0.14) 30%, transparent 62%);
   }
 }
 
@@ -259,14 +254,12 @@ header.intro-hidden{
   gap: 10px;
   padding: 10px 22px;
   border-radius: 30px;
-  background: rgba(10, 10, 10, 0.68);
-  border: 1px solid rgba(222, 5, 91, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(222, 5, 91, 0.18);
+  background: rgba(14, 14, 18, 0.88);
+  border: 1px solid rgba(222, 5, 91, 0.45);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65), 0 0 18px rgba(222, 5, 91, 0.2);
   font-family: var(--font-body);
   font-size: 0.86rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: #F5F5F5;
@@ -275,7 +268,7 @@ header.intro-hidden{
 
 .cinematic-badge:hover {
   border-color: #DE055B;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.7), 0 0 28px rgba(222, 5, 91, 0.4);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.8), 0 0 26px rgba(222, 5, 91, 0.4);
   transform: translateY(-2px);
 }
 
@@ -316,6 +309,7 @@ header.intro-hidden{
   }
   header.intro-hidden {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: none;
   }
@@ -861,7 +855,7 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
 <!-- ============================================================
      NAVBAR
      ============================================================ -->
-<header id="header">
+<header id="header" class="intro-hidden">
   <a href="#home" class="logo">Dulmini<span>.</span></a>
   <nav class="nav-links" id="navLinks">
     <a href="#home" class="nav-link active">Home</a>
@@ -886,7 +880,6 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
       </video>
       <div class="cinematic-overlay"></div>
       <div class="cinematic-bloom" id="cinematicBloom"></div>
-      <div class="cinematic-vignette"></div>
     </div>
 
     <div class="cinematic-fade-overlay" id="cinematicFadeOverlay"></div>
@@ -1285,9 +1278,12 @@ let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
 
 window.addEventListener('mousemove', e => {
   mouseX = e.clientX; mouseY = e.clientY;
+  cursorDot.classList.add('visible');
+  cursorRing.classList.add('visible');
+  cursorGlow.classList.add('visible');
   cursorDot.style.left = mouseX + 'px'; cursorDot.style.top = mouseY + 'px';
-  cursorGlow.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
-});
+  cursorGlow.style.transform = `translate(${mouseX - 250}px, ${mouseY - 250}px)`;
+}, { passive: true });
 function animateRing(){
   ringX += (mouseX - ringX) * 0.15;
   ringY += (mouseY - ringY) * 0.15;
