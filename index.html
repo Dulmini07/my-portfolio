@@ -187,17 +187,33 @@ header.intro-hidden{
 }
 
 .cinematic-video {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center center;
   display: block;
+  transition: opacity 0.35s ease-in-out;
+  will-change: opacity;
 }
 
 @media(max-width: 768px) {
   .cinematic-video {
     object-position: 18% center;
   }
+}
+
+.cinematic-video.active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.cinematic-video.inactive {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .cinematic-laptop-wrapper {
@@ -207,7 +223,7 @@ header.intro-hidden{
   width: 1920px;
   height: 1080px;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
   will-change: transform;
 }
 
@@ -994,7 +1010,10 @@ footer{ padding:80px 8vw 30px; border-top:1px solid var(--border); position:rela
 <div id="cinematic-track" class="cinematic-track">
   <div id="cinematic-stage" class="cinematic-stage">
     <div id="cinematic-video-frame" class="cinematic-video-frame">
-      <video id="cinematic-video" class="cinematic-video" autoplay muted loop playsinline preload="auto">
+      <video id="cinematic-video" class="cinematic-video active" autoplay muted playsinline preload="auto">
+        <source src="Woman_sitting_at_desk_in_1080p_20261024174223.mp4" type="video/mp4">
+      </video>
+      <video id="cinematic-video-b" class="cinematic-video inactive" muted playsinline preload="auto">
         <source src="Woman_sitting_at_desk_in_1080p_20261024174223.mp4" type="video/mp4">
       </video>
       <div id="cinematic-laptop-wrapper" class="cinematic-laptop-wrapper">
@@ -1652,7 +1671,8 @@ for (let i = 0; i < 26; i++){
   const track = document.getElementById('cinematic-track');
   const stage = document.getElementById('cinematic-stage');
   const frame = document.getElementById('cinematic-video-frame');
-  const video = document.getElementById('cinematic-video');
+  const videoA = document.getElementById('cinematic-video');
+  const videoB = document.getElementById('cinematic-video-b');
   const prompt = document.getElementById('cinematicPrompt');
   const soundToggle = document.getElementById('cinematicSoundToggle');
   const soundStateText = soundToggle ? soundToggle.querySelector('.sound-toggle-state') : null;
@@ -1661,8 +1681,11 @@ for (let i = 0; i < 26; i++){
   const header = document.getElementById('header');
   const laptopWrapper = document.getElementById('cinematic-laptop-wrapper');
 
-  if (!track || !stage || !frame || !video) return;
+  if (!track || !stage || !frame || !videoA) return;
 
+  let currentVideo = videoA;
+  let nextVideo = videoB;
+  let isLoopTransitioning = false;
   let userAudioEnabled = false;
 
   function updateSoundUI(isPlaying) {
@@ -1687,17 +1710,23 @@ for (let i = 0; i < 26; i++){
       e.preventDefault();
       e.stopPropagation();
     }
-    if (video.muted) {
-      video.muted = false;
-      video.volume = 1;
+    const shouldMute = !currentVideo.muted;
+    if (!shouldMute) {
+      currentVideo.muted = false;
+      currentVideo.volume = 1;
+      if (nextVideo) {
+        nextVideo.muted = false;
+        nextVideo.volume = 1;
+      }
       userAudioEnabled = true;
-      video.play().then(() => {
+      currentVideo.play().then(() => {
         updateSoundUI(true);
       }).catch(() => {
         updateSoundUI(false);
       });
     } else {
-      video.muted = true;
+      currentVideo.muted = true;
+      if (nextVideo) nextVideo.muted = true;
       userAudioEnabled = false;
       updateSoundUI(false);
     }
@@ -1711,6 +1740,40 @@ for (let i = 0; i < 26; i++){
       }
     });
   }
+
+  // Continuous seamless A/B video looping without decoder freeze/stutter
+  function checkSeamlessLoop() {
+    if (!currentVideo || currentVideo.paused || !nextVideo) {
+      requestAnimationFrame(checkSeamlessLoop);
+      return;
+    }
+    const timeLeft = currentVideo.duration - currentVideo.currentTime;
+    if (currentVideo.duration > 0 && timeLeft <= 0.45 && !isLoopTransitioning) {
+      isLoopTransitioning = true;
+      nextVideo.currentTime = 0;
+      nextVideo.muted = !userAudioEnabled;
+      nextVideo.volume = currentVideo.volume;
+      nextVideo.play().then(() => {
+        nextVideo.classList.remove('inactive');
+        nextVideo.classList.add('active');
+        currentVideo.classList.remove('active');
+        currentVideo.classList.add('inactive');
+
+        setTimeout(() => {
+          currentVideo.pause();
+          currentVideo.currentTime = 0;
+          const temp = currentVideo;
+          currentVideo = nextVideo;
+          nextVideo = temp;
+          isLoopTransitioning = false;
+        }, 360);
+      }).catch(() => {
+        isLoopTransitioning = false;
+      });
+    }
+    requestAnimationFrame(checkSeamlessLoop);
+  }
+  requestAnimationFrame(checkSeamlessLoop);
 
   function layoutLaptopWrapper() {
     if (!laptopWrapper) return;
@@ -1755,7 +1818,7 @@ for (let i = 0; i < 26; i++){
 
   // Autoplay safeguard for strict browser policies
   const playVideo = () => {
-    video.play().catch(() => {});
+    if (currentVideo && currentVideo.paused) currentVideo.play().catch(() => {});
   };
   playVideo();
   ['click', 'touchstart', 'scroll', 'keydown'].forEach(evt => {
@@ -1898,13 +1961,13 @@ for (let i = 0; i < 26; i++){
     }
 
     // Smooth audio volume fade during zoom transition
-    if (userAudioEnabled && !video.muted) {
+    if (userAudioEnabled) {
+      let targetVol = 1;
       if (p > 0.74) {
-        const audioVol = Math.max(0, 1 - (p - 0.74) / 0.22);
-        video.volume = audioVol;
-      } else {
-        video.volume = 1;
+        targetVol = Math.max(0, 1 - (p - 0.74) / 0.22);
       }
+      if (currentVideo) currentVideo.volume = targetVol;
+      if (nextVideo) nextVideo.volume = targetVol;
     }
 
     // Bloom effect around laptop screen as camera zooms close
@@ -1936,13 +1999,12 @@ for (let i = 0; i < 26; i++){
     // Hide stage when completely passed so it never blocks portfolio interactions
     if (p >= 0.99) {
       stage.classList.add('is-passed');
-      if (!video.paused) {
-        video.pause();
-      }
+      if (currentVideo && !currentVideo.paused) currentVideo.pause();
+      if (nextVideo && !nextVideo.paused) nextVideo.pause();
     } else {
       stage.classList.remove('is-passed');
-      if (video.paused) {
-        video.play().catch(() => {});
+      if (currentVideo && currentVideo.paused) {
+        currentVideo.play().catch(() => {});
       }
     }
 
