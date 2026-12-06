@@ -1181,6 +1181,27 @@ html[data-theme="light"] .theme-toggle-track{ background:rgba(20,10,20,.05); }
 html[data-theme="light"] .theme-toggle-track .icon-sun{ color:#fff; opacity:1; }
 html[data-theme="light"] .theme-toggle-track .icon-moon{ color:var(--text-dim); opacity:.7; }
 
+/* Navbar icon toggle — shows the theme you'd switch TO */
+.header-actions{ display:flex; align-items:center; gap:18px; margin-left:38px; }
+@media(min-width:901px){ #header .nav-links{ margin-left:auto; } }
+.nav-theme-toggle{
+  position:relative; width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  border:1px solid var(--border); color:var(--text);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  transition:border-color .3s ease, background .3s ease, transform .3s var(--ease), box-shadow .3s ease;
+}
+.nav-theme-toggle:hover{ border-color:var(--accent-1); background:rgba(238,6,97,.08); transform:translateY(-2px); box-shadow:0 8px 22px -12px rgba(238,6,97,.6); }
+.nav-theme-toggle:focus-visible{ outline:2px solid var(--accent-1); outline-offset:3px; }
+.nav-theme-toggle svg{
+  position:absolute; width:18px; height:18px;
+  transition:transform .5s var(--ease), opacity .35s ease;
+}
+.nav-theme-toggle .icon-sun{ opacity:1; transform:rotate(0) scale(1); }
+.nav-theme-toggle .icon-moon{ opacity:0; transform:rotate(-90deg) scale(.5); }
+html[data-theme="light"] .nav-theme-toggle .icon-sun{ opacity:0; transform:rotate(90deg) scale(.5); }
+html[data-theme="light"] .nav-theme-toggle .icon-moon{ opacity:1; transform:rotate(0) scale(1); }
+@media(max-width:900px){ .header-actions{ margin-left:auto; } }
+
 /* Cross-fade between themes (browsers with View Transitions) */
 ::view-transition-old(root), ::view-transition-new(root){ animation-duration:.45s; }
 
@@ -1291,7 +1312,13 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     <a href="#services" class="nav-link">Services</a>
     <a href="#contact" class="nav-cta">Contact</a>
   </nav>
-  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  <div class="header-actions">
+    <button type="button" class="nav-theme-toggle js-theme-toggle" id="navThemeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme" title="Toggle light / dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
 </header>
 
 <!-- ============================================================
@@ -1363,7 +1390,7 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
 <section id="home" class="hero">
   <div class="hero-inner">
     <div class="hero-copy reveal left">
-      <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme">
+      <button type="button" class="theme-toggle js-theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme">
         <span class="theme-toggle-track" aria-hidden="true">
           <span class="theme-toggle-thumb"></span>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1736,14 +1763,16 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
    ========================================================================= */
 (function(){
   const root = document.documentElement;
-  const btn = document.getElementById('themeToggle');
+  const toggles = document.querySelectorAll('.js-theme-toggle');
   const stateText = document.getElementById('themeToggleState');
-  if (!btn) return;
+  if (!toggles.length) return;
 
   function syncToggle(){
     const isLight = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-checked', String(isLight));
-    btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    toggles.forEach(btn => {
+      btn.setAttribute('aria-checked', String(isLight));
+      btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    });
     if (stateText) stateText.textContent = isLight ? 'Light' : 'Dark';
   }
 
@@ -1754,7 +1783,7 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     syncToggle();
   }
 
-  btn.addEventListener('click', () => {
+  toggles.forEach(btn => btn.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (document.startViewTransition && !reduce) {
@@ -1762,7 +1791,7 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     } else {
       applyTheme(next);
     }
-  });
+  }));
 
   syncToggle();
 })();
@@ -1847,7 +1876,7 @@ backToTop.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smo
 /* =========================================================================
    TYPING ANIMATION — hero role line
    ========================================================================= */
-const roles = ['UX Designer', 'UI/UX Designer'];
+const roles = ['UX Designer', 'Product Designer', 'UX Researcher'];
 const typedEl = document.getElementById('typedRole');
 let roleIdx = 0, charIdx = 0, deleting = false;
 
