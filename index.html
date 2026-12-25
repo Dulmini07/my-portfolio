@@ -39,6 +39,10 @@
   --text:#F5F5F5;
   --text-dim:#B0B0B8;
   --border:rgba(255,255,255,0.08);
+  --field-bg:rgba(255,255,255,0.035);
+  --field-bg-focus:rgba(255,255,255,0.055);
+  --field-border:rgba(255,255,255,0.14);
+  --field-border-hover:rgba(255,255,255,0.26);
   --font-display:'Outfit', sans-serif;
   --font-body:'Plus Jakarta Sans', sans-serif;
   --ease:cubic-bezier(.16,.84,.44,1);
@@ -1091,23 +1095,30 @@ header.intro-hidden{
 .contact-info-item h4{ font-size:.95rem; margin-bottom:4px; }
 .contact-info-item p{ color:var(--text-dim); font-size:.9rem; }
 
-.form-group{ position:relative; margin-bottom:30px; }
+/* Outlined text fields with a floating label that sits inside the box */
+.form-group{ position:relative; margin-bottom:20px; }
 .form-group input, .form-group textarea{
-  width:100%; background:transparent; border:none; border-bottom:1px solid var(--border);
-  padding:12px 4px; color:var(--text); font-family:inherit; font-size:1rem; outline:none;
-  transition:border-color .3s ease;
+  width:100%; display:block;
+  background:var(--field-bg); border:1px solid var(--field-border); border-radius:14px;
+  padding:26px 18px 10px; color:var(--text); font-family:inherit; font-size:1rem; line-height:1.5; outline:none;
+  transition:border-color .25s ease, background .25s ease, box-shadow .25s ease;
 }
-.form-group textarea{ resize:none; min-height:90px; }
+.form-group textarea{ resize:vertical; min-height:150px; }
+.form-group input:hover, .form-group textarea:hover{ border-color:var(--field-border-hover); }
+.form-group input:focus, .form-group textarea:focus{
+  border-color:var(--accent-1); background:var(--field-bg-focus);
+  box-shadow:0 0 0 4px rgba(238,6,97,.14);
+}
 .form-group label{
-  position:absolute; left:4px; top:12px; color:var(--text-dim); pointer-events:none;
-  transition:.25s var(--ease); font-size:1rem;
+  position:absolute; left:19px; top:18px; color:var(--text-dim); pointer-events:none;
+  font-size:1rem; line-height:1.5; transition:top .2s var(--ease), font-size .2s var(--ease), color .2s ease;
 }
-.form-group input:focus + label, .form-group input:valid + label,
-.form-group textarea:focus + label, .form-group textarea:valid + label{
-  top:-14px; font-size:.75rem; color:var(--accent-glow);
+.form-group input:focus + label, .form-group input:not(:placeholder-shown) + label,
+.form-group textarea:focus + label, .form-group textarea:not(:placeholder-shown) + label{
+  top:8px; font-size:.72rem; letter-spacing:.3px;
 }
-.form-group .underline{ position:absolute; bottom:0; left:0; width:0; height:2px; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); transition:width .35s var(--ease); }
-.form-group input:focus ~ .underline, .form-group textarea:focus ~ .underline{ width:100%; }
+.form-group input:focus + label, .form-group textarea:focus + label{ color:var(--accent-glow); }
+.form-group input::placeholder, .form-group textarea::placeholder{ color:transparent; }
 
 @media(max-width:900px){ .contact-grid{ grid-template-columns:1fr; gap:50px; } }
 
@@ -1217,6 +1228,10 @@ html[data-theme="light"]{
   --text:#16111A;
   --text-dim:#5C5363;
   --border:rgba(22,17,26,.10);
+  --field-bg:#FFFFFF;
+  --field-bg-focus:#FFFFFF;
+  --field-border:rgba(22,17,26,.16);
+  --field-border-hover:rgba(22,17,26,.30);
 }
 html[data-theme="light"] .noise{ opacity:.02; mix-blend-mode:multiply; }
 html[data-theme="light"] .particle{ background:var(--accent-1); opacity:.35; }
@@ -1692,19 +1707,16 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
 
     <form class="reveal right" onsubmit="return false;">
       <div class="form-group">
-        <input type="text" required>
-        <label>Your Name</label>
-        <div class="underline"></div>
+        <input type="text" id="contactName" name="name" autocomplete="name" placeholder=" " required>
+        <label for="contactName">Your Name</label>
       </div>
       <div class="form-group">
-        <input type="email" required>
-        <label>Your Email</label>
-        <div class="underline"></div>
+        <input type="email" id="contactEmail" name="email" autocomplete="email" placeholder=" " required>
+        <label for="contactEmail">Your Email</label>
       </div>
       <div class="form-group">
-        <textarea required></textarea>
-        <label>Your Message</label>
-        <div class="underline"></div>
+        <textarea id="contactMessage" name="message" placeholder=" " required></textarea>
+        <label for="contactMessage">Your Message</label>
       </div>
       <button type="submit" class="btn btn-primary" data-ripple>Send Message</button>
     </form>

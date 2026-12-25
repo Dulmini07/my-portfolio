@@ -74,6 +74,11 @@ profile-portrait.png               # hero portrait
    - The hero typing line now cycles **UX Designer → Product Designer → UX Researcher**.
    - **Status: pushed to that branch, NOT yet merged into `main`, so it isn't live yet.** To ship it, open a PR from that branch into `main` and merge it, and Vercel deploys automatically.
 
+3. **Contact form fields.** Same branch.
+   - "Your Name", "Your Email" and "Your Message" are now outlined, filled fields with rounded corners, a hover state and a pink focus ring. The label floats inside the box.
+   - Field colours come from the tokens `--field-bg`, `--field-bg-focus`, `--field-border` and `--field-border-hover`, which have light-theme values in section 19.
+   - Labels are linked to their inputs with `for`/`id`. The floating label uses `placeholder=" "` with `:not(:placeholder-shown)`, so it no longer drops back over the text while an email is half typed.
+
 ## Open ideas and to-dos
 
 - [ ] Merge the navbar toggle branch into `main` (see item 2 above).
