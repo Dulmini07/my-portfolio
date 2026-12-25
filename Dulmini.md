@@ -1,0 +1,94 @@
+# Portfolio: project guide and handoff notes
+
+This is the personal portfolio site of Dulmini Abeyweera, a UX/UI and product designer. Read this file first when you pick up the work, in a new Claude account, a new session or anywhere else.
+
+## Quick facts
+
+| | |
+|---|---|
+| **Repo** | GitHub `Dulmini07/my-portfolio`, default branch `main` |
+| **Stack** | Plain static HTML, CSS and vanilla JS. There is no framework, no build step and no `package.json`. |
+| **Hosting** | The Vercel project `my-portfolio` is linked to the repo. **Every push to `main` deploys to production automatically.** Other branches get preview deployments. |
+| **Pages** | `index.html` is the main one-page portfolio. `lanka-property-case-study.html` is a case study page, linked from the Projects section. |
+| **Run locally** | Open `index.html` in a browser, or serve the folder (for example `python3 -m http.server`) and visit `http://localhost:8000`. |
+
+## File layout
+
+```
+index.html                         # the whole portfolio: one <style> block, the markup, one <script> block (~900 KB, many images inlined as base64)
+lanka-property-case-study.html     # case study page (dark theme only, has its own :root tokens)
+images/safewalk-cover.png          # SafeWalk project thumbnail
+images/lanka-study/slice-01..14.webp   # case study images
+Woman_typing_on_laptop_7aeaa987_1080p.mp4   # intro video (café scene)
+cafe-foreground.png                # intro foreground layer over the video
+portfolio-laptop-screen.png        # image shown on the laptop screen in the intro
+profile-portrait.png               # hero portrait
+```
+
+**Unused files.** These are left over from an older "luxury door" intro, and nothing references them: `luxury-door-*.png`, `luxury-gloved-hand.png`, `luxury-welcome-sign.png`, `door-latch.wav`, `da-monogram-calligraphy.png`, `Woman_sitting_at_desk_in_1080p_*.mp4` and `Screenshot 2026-10-24 185537.png`. They can be deleted to shrink the repo, but check with Dulmini first.
+
+**Working with `index.html`.** It's very large because some CSS lines hold base64 images, such as the service card art (`.svc-card.art-*`) and the Lanka thumbnail. Never print the whole file. Search with `grep -n`, read with `cut -c1-200`, and make exact, targeted edits.
+
+## Structure of `index.html`
+
+**CSS** (in `<style>`, numbered comment sections):
+- `0. ROOT VARIABLES`: the design tokens (`--bg`, `--card`, `--text`, `--text-dim`, `--border`, `--accent-1` `#EE0661`, `--accent-2` `#C40450`, `--accent-glow`).
+- Then, in order: cursor, loader, ambient background, navbar, cinematic intro, buttons, hero, section headers, about, experience timeline, skills, tools, projects, services carousel, certificates, contact, footer.
+- `18. THEME TOGGLE` and `19. LIGHT THEME` are at the end of the style block.
+
+**Markup, top to bottom:**
+1. `#loader`, progress bar, custom cursor, particles.
+2. `<header id="header">`: logo, `.nav-links`, and `.header-actions`, which holds the navbar theme toggle and the hamburger.
+3. `#cinematic-track` / `#cinematic-stage`: a scroll-controlled zoom intro (café video, then a zoom into the laptop screen), with a sound on/off toggle and a "Scroll to explore" prompt.
+4. `#home` (hero): the theme switch, "Hi, I'm Dulmini Abeyweera", the typing role line, CTAs and the portrait.
+5. `#about`, `#experience`, `#skills`, `#tools`, `#projects`, `#services` (carousel), `#certificates`, `#contact`, then the footer and `#backToTop`.
+
+**JS** (one `<script>` at the end of `<body>`, plus a tiny theme bootstrap script in `<head>`):
+- The theme toggle logic comes first, followed by the loader, cursor, nav/scroll, typing effect (`const roles = [...]`), reveal-on-scroll, carousel, sound toggle and the cinematic scroll/zoom logic.
+
+## Theme system (dark and light)
+
+- Dark is the default. Light mode is `html[data-theme="light"]`. It overrides the tokens in section 19, plus a few hard-coded colours (the scrolled header, portrait frame, tags, carousel dots).
+- **Service cards stay dark in both themes on purpose**, because their artwork is dark. The cinematic café intro also stays dark.
+- The choice is saved in `localStorage` under the key `portfolio-theme`. A small script in `<head>` applies it before first paint, so the page never flashes the wrong theme.
+- **There are two toggles**, and both carry the class `.js-theme-toggle`:
+  - `#themeToggle`: the pill switch in the hero, which shows "Dark mode" or "Light mode".
+  - `#navThemeToggle`: the round icon button in the navbar (a sun in dark mode, a moon in light mode).
+
+  The shared script keeps both in sync. Switching cross-fades with the View Transitions API where the browser supports it.
+- **To theme a new component:** use the CSS variables. If you have to hard-code a dark colour, add a matching `html[data-theme="light"] …` override in section 19.
+
+## Design conventions
+
+- Fonts: Outfit for display text and headings, Plus Jakarta Sans for body text (Google Fonts).
+- The accent is a pink-magenta gradient (`--accent-1` to `--accent-2`). In light mode, `--accent-glow` becomes `#C40450` so small text stays readable.
+- Content fades in on scroll with `.reveal` (and `.reveal.left` / `.reveal.right`), which become visible when they get `.visible`.
+- The page uses a custom cursor (`cursor:none` on the body), except on touch and mobile widths.
+- It respects `prefers-reduced-motion`: the cinematic intro is hidden, and so are the transitions.
+
+## Change history so far
+
+1. **Light theme and hero toggle.** Merged into `main` through `Dulmini07/my-portfolio#1` and deployed to Vercel. This also fixed a bug where the hero was pushed off-screen under `prefers-reduced-motion`.
+2. **Navbar toggle, and new role text.** Branch `claude/tender-galileo-nfbkni`, commit `63dec82` "feat(theme): add navbar theme toggle; refresh hero role text".
+   - Adds the navbar icon toggle that stays in sync with the hero switch.
+   - The hero typing line now cycles **UX Designer → Product Designer → UX Researcher**.
+   - **Status: pushed to that branch, NOT yet merged into `main`, so it isn't live yet.** To ship it, open a PR from that branch into `main` and merge it, and Vercel deploys automatically.
+
+3. **Contact form fields.** Same branch.
+   - "Your Name", "Your Email" and "Your Message" are now outlined, filled fields with rounded corners, a hover state and a pink focus ring. The label floats inside the box.
+   - Field colours come from the tokens `--field-bg`, `--field-bg-focus`, `--field-border` and `--field-border-hover`, which have light-theme values in section 19.
+   - Labels are linked to their inputs with `for`/`id`. The floating label uses `placeholder=" "` with `:not(:placeholder-shown)`, so it no longer drops back over the text while an email is half typed.
+
+## Open ideas and to-dos
+
+- [ ] Merge the navbar toggle branch into `main` (see item 2 above).
+- [ ] The "Download CV" button in the hero points to `href="#"`. Add the CV PDF and link it.
+- [ ] `lanka-property-case-study.html` has no light theme or toggle yet. Reuse the same approach: the `data-theme` attribute, the `localStorage` key `portfolio-theme` and the bootstrap script in `<head>`.
+- [ ] Remove the unused assets listed above, after checking with Dulmini.
+- [ ] Projects card 03 (Land and Asset Valuation System) has no thumbnail image yet; it only shows a placeholder.
+
+## Working agreements
+
+- Check visual changes in a browser at desktop width (about 1440px) and mobile width (about 390px), in **both** themes.
+- Keep everything in plain HTML, CSS and JS. Don't add a framework or a build step unless Dulmini asks for one.
+- Use descriptive commit messages in the existing style (`feat(scope): …`, `fix(scope): …`).

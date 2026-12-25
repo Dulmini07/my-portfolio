@@ -39,6 +39,10 @@
   --text:#F5F5F5;
   --text-dim:#B0B0B8;
   --border:rgba(255,255,255,0.08);
+  --field-bg:rgba(255,255,255,0.035);
+  --field-bg-focus:rgba(255,255,255,0.055);
+  --field-border:rgba(255,255,255,0.14);
+  --field-border-hover:rgba(255,255,255,0.26);
   --font-display:'Outfit', sans-serif;
   --font-body:'Plus Jakarta Sans', sans-serif;
   --ease:cubic-bezier(.16,.84,.44,1);
@@ -1091,23 +1095,30 @@ header.intro-hidden{
 .contact-info-item h4{ font-size:.95rem; margin-bottom:4px; }
 .contact-info-item p{ color:var(--text-dim); font-size:.9rem; }
 
-.form-group{ position:relative; margin-bottom:30px; }
+/* Outlined text fields with a floating label that sits inside the box */
+.form-group{ position:relative; margin-bottom:20px; }
 .form-group input, .form-group textarea{
-  width:100%; background:transparent; border:none; border-bottom:1px solid var(--border);
-  padding:12px 4px; color:var(--text); font-family:inherit; font-size:1rem; outline:none;
-  transition:border-color .3s ease;
+  width:100%; display:block;
+  background:var(--field-bg); border:1px solid var(--field-border); border-radius:14px;
+  padding:26px 18px 10px; color:var(--text); font-family:inherit; font-size:1rem; line-height:1.5; outline:none;
+  transition:border-color .25s ease, background .25s ease, box-shadow .25s ease;
 }
-.form-group textarea{ resize:none; min-height:90px; }
+.form-group textarea{ resize:vertical; min-height:150px; }
+.form-group input:hover, .form-group textarea:hover{ border-color:var(--field-border-hover); }
+.form-group input:focus, .form-group textarea:focus{
+  border-color:var(--accent-1); background:var(--field-bg-focus);
+  box-shadow:0 0 0 4px rgba(238,6,97,.14);
+}
 .form-group label{
-  position:absolute; left:4px; top:12px; color:var(--text-dim); pointer-events:none;
-  transition:.25s var(--ease); font-size:1rem;
+  position:absolute; left:19px; top:18px; color:var(--text-dim); pointer-events:none;
+  font-size:1rem; line-height:1.5; transition:top .2s var(--ease), font-size .2s var(--ease), color .2s ease;
 }
-.form-group input:focus + label, .form-group input:valid + label,
-.form-group textarea:focus + label, .form-group textarea:valid + label{
-  top:-14px; font-size:.75rem; color:var(--accent-glow);
+.form-group input:focus + label, .form-group input:not(:placeholder-shown) + label,
+.form-group textarea:focus + label, .form-group textarea:not(:placeholder-shown) + label{
+  top:8px; font-size:.72rem; letter-spacing:.3px;
 }
-.form-group .underline{ position:absolute; bottom:0; left:0; width:0; height:2px; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); transition:width .35s var(--ease); }
-.form-group input:focus ~ .underline, .form-group textarea:focus ~ .underline{ width:100%; }
+.form-group input:focus + label, .form-group textarea:focus + label{ color:var(--accent-glow); }
+.form-group input::placeholder, .form-group textarea::placeholder{ color:transparent; }
 
 @media(max-width:900px){ .contact-grid{ grid-template-columns:1fr; gap:50px; } }
 
@@ -1181,6 +1192,27 @@ html[data-theme="light"] .theme-toggle-track{ background:rgba(20,10,20,.05); }
 html[data-theme="light"] .theme-toggle-track .icon-sun{ color:#fff; opacity:1; }
 html[data-theme="light"] .theme-toggle-track .icon-moon{ color:var(--text-dim); opacity:.7; }
 
+/* Navbar icon toggle — shows the theme you'd switch TO */
+.header-actions{ display:flex; align-items:center; gap:18px; margin-left:38px; }
+@media(min-width:901px){ #header .nav-links{ margin-left:auto; } }
+.nav-theme-toggle{
+  position:relative; width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  border:1px solid var(--border); color:var(--text);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  transition:border-color .3s ease, background .3s ease, transform .3s var(--ease), box-shadow .3s ease;
+}
+.nav-theme-toggle:hover{ border-color:var(--accent-1); background:rgba(238,6,97,.08); transform:translateY(-2px); box-shadow:0 8px 22px -12px rgba(238,6,97,.6); }
+.nav-theme-toggle:focus-visible{ outline:2px solid var(--accent-1); outline-offset:3px; }
+.nav-theme-toggle svg{
+  position:absolute; width:18px; height:18px;
+  transition:transform .5s var(--ease), opacity .35s ease;
+}
+.nav-theme-toggle .icon-sun{ opacity:1; transform:rotate(0) scale(1); }
+.nav-theme-toggle .icon-moon{ opacity:0; transform:rotate(-90deg) scale(.5); }
+html[data-theme="light"] .nav-theme-toggle .icon-sun{ opacity:0; transform:rotate(90deg) scale(.5); }
+html[data-theme="light"] .nav-theme-toggle .icon-moon{ opacity:1; transform:rotate(0) scale(1); }
+@media(max-width:900px){ .header-actions{ margin-left:auto; } }
+
 /* Cross-fade between themes (browsers with View Transitions) */
 ::view-transition-old(root), ::view-transition-new(root){ animation-duration:.45s; }
 
@@ -1196,6 +1228,10 @@ html[data-theme="light"]{
   --text:#16111A;
   --text-dim:#5C5363;
   --border:rgba(22,17,26,.10);
+  --field-bg:#FFFFFF;
+  --field-bg-focus:#FFFFFF;
+  --field-border:rgba(22,17,26,.16);
+  --field-border-hover:rgba(22,17,26,.30);
 }
 html[data-theme="light"] .noise{ opacity:.02; mix-blend-mode:multiply; }
 html[data-theme="light"] .particle{ background:var(--accent-1); opacity:.35; }
@@ -1291,7 +1327,13 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     <a href="#services" class="nav-link">Services</a>
     <a href="#contact" class="nav-cta">Contact</a>
   </nav>
-  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  <div class="header-actions">
+    <button type="button" class="nav-theme-toggle js-theme-toggle" id="navThemeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme" title="Toggle light / dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
 </header>
 
 <!-- ============================================================
@@ -1363,7 +1405,7 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
 <section id="home" class="hero">
   <div class="hero-inner">
     <div class="hero-copy reveal left">
-      <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme">
+      <button type="button" class="theme-toggle js-theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Switch to light theme">
         <span class="theme-toggle-track" aria-hidden="true">
           <span class="theme-toggle-thumb"></span>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1665,19 +1707,16 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
 
     <form class="reveal right" onsubmit="return false;">
       <div class="form-group">
-        <input type="text" required>
-        <label>Your Name</label>
-        <div class="underline"></div>
+        <input type="text" id="contactName" name="name" autocomplete="name" placeholder=" " required>
+        <label for="contactName">Your Name</label>
       </div>
       <div class="form-group">
-        <input type="email" required>
-        <label>Your Email</label>
-        <div class="underline"></div>
+        <input type="email" id="contactEmail" name="email" autocomplete="email" placeholder=" " required>
+        <label for="contactEmail">Your Email</label>
       </div>
       <div class="form-group">
-        <textarea required></textarea>
-        <label>Your Message</label>
-        <div class="underline"></div>
+        <textarea id="contactMessage" name="message" placeholder=" " required></textarea>
+        <label for="contactMessage">Your Message</label>
       </div>
       <button type="submit" class="btn btn-primary" data-ripple>Send Message</button>
     </form>
@@ -1736,14 +1775,16 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
    ========================================================================= */
 (function(){
   const root = document.documentElement;
-  const btn = document.getElementById('themeToggle');
+  const toggles = document.querySelectorAll('.js-theme-toggle');
   const stateText = document.getElementById('themeToggleState');
-  if (!btn) return;
+  if (!toggles.length) return;
 
   function syncToggle(){
     const isLight = root.getAttribute('data-theme') === 'light';
-    btn.setAttribute('aria-checked', String(isLight));
-    btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    toggles.forEach(btn => {
+      btn.setAttribute('aria-checked', String(isLight));
+      btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    });
     if (stateText) stateText.textContent = isLight ? 'Light' : 'Dark';
   }
 
@@ -1754,7 +1795,7 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     syncToggle();
   }
 
-  btn.addEventListener('click', () => {
+  toggles.forEach(btn => btn.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (document.startViewTransition && !reduce) {
@@ -1762,7 +1803,7 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     } else {
       applyTheme(next);
     }
-  });
+  }));
 
   syncToggle();
 })();
@@ -1847,7 +1888,7 @@ backToTop.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smo
 /* =========================================================================
    TYPING ANIMATION — hero role line
    ========================================================================= */
-const roles = ['UX Designer', 'UI/UX Designer'];
+const roles = ['UX Designer', 'Product Designer', 'UX Researcher'];
 const typedEl = document.getElementById('typedRole');
 let roleIdx = 0, charIdx = 0, deleting = false;
 
