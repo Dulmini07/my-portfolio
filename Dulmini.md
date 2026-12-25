@@ -79,6 +79,14 @@ profile-portrait.png               # hero portrait
    - Field colours come from the tokens `--field-bg`, `--field-bg-focus`, `--field-border` and `--field-border-hover`, which have light-theme values in section 19.
    - Labels are linked to their inputs with `for`/`id`. The floating label uses `placeholder=" "` with `:not(:placeholder-shown)`, so it no longer drops back over the text while an email is half typed.
 
+4. **Contact form sends real email.** The form `#contactForm` posts with AJAX to FormSubmit (`https://formsubmit.co/ajax/dulminiabeyweera688@gmail.com`), a free service for static sites that needs no backend and no API key.
+   - Hidden inputs set the email subject (`_subject`), the table layout (`_template`) and turn off FormSubmit's captcha page (`_captcha=false`). `_replyto` is set to the visitor's email so that replying from Gmail answers them directly.
+   - A hidden `_honey` field catches spam bots.
+   - The page validates fields itself, with inline errors, and shows "Sending…", a success message (and clears the form) or a failure message (and keeps the text).
+   - **One-time activation:** the first message sent from the live site makes FormSubmit email the inbox an "Activate Form" link. Nothing is delivered until that link is clicked. Messages from before activation are not delivered, so send a test message once activation is done.
+   - **Optional:** after activation, FormSubmit's email offers a random alias string. Replacing the email in the form's `action` with that alias keeps the address out of the HTML for spam bots.
+   - The JS is in the "CONTACT FORM" block at the end of the main `<script>`.
+
 ## Open ideas and to-dos
 
 - [ ] Merge the navbar toggle branch into `main` (see item 2 above).
