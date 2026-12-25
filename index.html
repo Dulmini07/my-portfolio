@@ -2525,10 +2525,25 @@ for (let i = 0; i < 26; i++){
         body: JSON.stringify(data)
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || String(json.success) === 'false') throw new Error(json.message || 'Request failed');
+      if (!res.ok || String(json.success) === 'false') {
+        const reason = json.message || ('HTTP ' + res.status);
+        console.warn('[contact form] FormSubmit did not accept the message:', reason);
+        // Before the inbox owner clicks FormSubmit's one-time "Activate Form" link,
+        // every submission is refused with an activation notice.
+        if (/activat/i.test(reason)) {
+          setStatus('error', 'This form is being set up and can\'t deliver messages yet. Please email me directly at dulminiabeyweera688@gmail.com.');
+          return;
+        }
+        if (/web server|html file/i.test(reason)) {
+          setStatus('error', 'Messages can only be sent from the live website, not from a local copy of the page.');
+          return;
+        }
+        throw new Error(reason);
+      }
       form.reset();
       setStatus('success', "Thanks! Your message has been sent. I'll get back to you soon.");
     } catch (err) {
+      console.warn('[contact form] Sending failed:', err);
       setStatus('error', 'Sorry, your message couldn\'t be sent. Please try again, or email me directly at dulminiabeyweera688@gmail.com.');
     } finally {
       setSending(false);
