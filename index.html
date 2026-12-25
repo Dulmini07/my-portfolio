@@ -1120,6 +1120,24 @@ header.intro-hidden{
 .form-group input:focus + label, .form-group textarea:focus + label{ color:var(--accent-glow); }
 .form-group input::placeholder, .form-group textarea::placeholder{ color:transparent; }
 
+/* Contact form: sending states */
+.form-honeypot{ position:absolute !important; left:-9999px !important; width:1px; height:1px; opacity:0; }
+.contact-submit{ min-width:180px; justify-content:center; }
+.contact-submit[disabled]{ opacity:.75; pointer-events:none; }
+.contact-spinner{
+  display:none; width:16px; height:16px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin .7s linear infinite;
+}
+.contact-submit.is-sending .contact-spinner{ display:inline-block; }
+.form-group.has-error input, .form-group.has-error textarea{ border-color:#F0436F; box-shadow:0 0 0 4px rgba(240,67,111,.12); }
+.field-error{ display:block; margin:6px 4px 0; font-size:.78rem; color:#F0436F; }
+.form-status{ margin-top:16px; font-size:.9rem; min-height:1.4em; display:flex; align-items:center; gap:8px; }
+.form-status:empty{ display:none; }
+.form-status.is-success{ color:#22C55E; }
+.form-status.is-error{ color:#F0436F; }
+html[data-theme="light"] .form-status.is-success{ color:#15803D; }
+html[data-theme="light"] .form-status.is-error, html[data-theme="light"] .field-error{ color:#C81E4A; }
+
 @media(max-width:900px){ .contact-grid{ grid-template-columns:1fr; gap:50px; } }
 
 /* =========================================================================
@@ -1705,7 +1723,13 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
       </div>
     </div>
 
-    <form class="reveal right" onsubmit="return false;">
+    <form class="reveal right contact-form" id="contactForm" action="https://formsubmit.co/dulminiabeyweera688@gmail.com" method="POST" novalidate>
+      <!-- FormSubmit settings: email subject, plain table layout, no captcha page -->
+      <input type="hidden" name="_subject" value="New message from your portfolio">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <!-- Honeypot: real people never fill this, bots do -->
+      <input type="text" name="_honey" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="form-group">
         <input type="text" id="contactName" name="name" autocomplete="name" placeholder=" " required>
         <label for="contactName">Your Name</label>
@@ -1718,7 +1742,11 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
         <textarea id="contactMessage" name="message" placeholder=" " required></textarea>
         <label for="contactMessage">Your Message</label>
       </div>
-      <button type="submit" class="btn btn-primary" data-ripple>Send Message</button>
+      <button type="submit" class="btn btn-primary contact-submit" id="contactSubmit" data-ripple>
+        <span class="contact-submit-label">Send Message</span>
+        <span class="contact-spinner" aria-hidden="true"></span>
+      </button>
+      <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -2420,6 +2448,92 @@ for (let i = 0; i < 26; i++){
   // Initial call
   layoutLaptopWrapper();
   updateTarget();
+})();
+
+/* =========================================================================
+   CONTACT FORM — sends messages to email via FormSubmit (formsubmit.co)
+   ========================================================================= */
+(function(){
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+  const submitBtn = document.getElementById('contactSubmit');
+  const label = submitBtn.querySelector('.contact-submit-label');
+  const status = document.getElementById('formStatus');
+  const endpoint = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+  const fields = {
+    name:    { el: form.querySelector('#contactName'),    msg: 'Please enter your name.' },
+    email:   { el: form.querySelector('#contactEmail'),   msg: 'Please enter a valid email address.' },
+    message: { el: form.querySelector('#contactMessage'), msg: 'Please write a short message.' }
+  };
+
+  function setFieldError(f, show){
+    const group = f.el.closest('.form-group');
+    let err = group.querySelector('.field-error');
+    group.classList.toggle('has-error', show);
+    f.el.setAttribute('aria-invalid', String(show));
+    if (show && !err){
+      err = document.createElement('span');
+      err.className = 'field-error';
+      err.id = f.el.id + 'Error';
+      err.textContent = f.msg;
+      group.appendChild(err);
+      f.el.setAttribute('aria-describedby', err.id);
+    } else if (!show && err){
+      err.remove();
+      f.el.removeAttribute('aria-describedby');
+    }
+  }
+
+  function validate(){
+    let firstBad = null;
+    Object.values(fields).forEach(f => {
+      const ok = f.el.value.trim() !== '' && f.el.checkValidity();
+      setFieldError(f, !ok);
+      if (!ok && !firstBad) firstBad = f.el;
+    });
+    if (firstBad) firstBad.focus();
+    return !firstBad;
+  }
+
+  Object.values(fields).forEach(f => f.el.addEventListener('input', () => {
+    if (f.el.closest('.form-group').classList.contains('has-error') && f.el.value.trim() && f.el.checkValidity()) setFieldError(f, false);
+  }));
+
+  function setStatus(type, text){
+    status.className = 'form-status' + (type ? ' is-' + type : '');
+    status.textContent = text;
+  }
+
+  function setSending(on){
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle('is-sending', on);
+    label.textContent = on ? 'Sending…' : 'Send Message';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus('', '');
+    if (!validate()) return;
+
+    setSending(true);
+    try {
+      const data = Object.fromEntries(new FormData(form).entries());
+      data._replyto = data.email; // so "Reply" in your inbox goes to the visitor
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || String(json.success) === 'false') throw new Error(json.message || 'Request failed');
+      form.reset();
+      setStatus('success', "Thanks! Your message has been sent. I'll get back to you soon.");
+    } catch (err) {
+      setStatus('error', 'Sorry, your message couldn\'t be sent. Please try again, or email me directly at dulminiabeyweera688@gmail.com.');
+    } finally {
+      setSending(false);
+    }
+  });
 })();
 </script>
 </body>
