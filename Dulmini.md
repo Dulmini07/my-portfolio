@@ -99,6 +99,8 @@ profile-portrait.png               # hero portrait
 
 8. **Light Services card trial (decided: keep dark cards).** A white UX Research card with inverted artwork was tried and then removed at Dulmini's request. All service cards stay dark tiles in both themes. The fix from that change stays: the carousel re-centres when its own width changes (`ResizeObserver`), so cards don't end up off-centre after switching theme.
 
+9. **Alternating section tones (light mode).** Sections alternate between `--tone-a` `#F7F5F2` (home, experience, tools, services, contact) and `--tone-b` `#EEEAE4` (about, skills, projects, certificates). The footer is white. If a section is added or reordered, keep the alternation.
+
 ## Open ideas and to-dos
 
 - [ ] Merge the navbar toggle branch into `main` (see item 2 above).
