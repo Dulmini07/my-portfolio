@@ -1050,6 +1050,13 @@ header.intro-hidden{
 .svc-arrow svg{ width:18px; height:18px; }
 .svc-arrow:hover{ border-color:rgb(var(--c,238,6,97)); background:rgba(var(--c,238,6,97),.14); transform:translateY(-2px); }
 .svc-arrow:focus-visible{ outline:2px solid rgb(var(--c,238,6,97)); outline-offset:3px; }
+@media(max-width:600px){
+  .svc-controls{ gap:12px; }
+  .svc-dots{ gap:6px; }
+  .svc-dots button{ width:16px; }
+  .svc-dots button.active{ width:34px; }
+  .svc-arrow{ width:38px; height:38px; }
+}
 /* Used for the instant jump from a cloned card back to its original (endless loop) */
 .svc-track.no-anim, .svc-track.no-anim .svc-card, .svc-track.no-anim .svc-card::before{ transition:none !important; }
 @media(max-width:600px){
@@ -1344,6 +1351,14 @@ html[data-theme="light"] .svc-card p{ color:#B6B3BB; }
 /* Side cards stay solid (fading a dark tile on a light page turns it grey); they are dimmed and smaller instead */
 html[data-theme="light"] .svc-card:not(.is-active){ opacity:1; filter:saturate(.55) brightness(.72); }
 html[data-theme="light"] .svc-card:not(.is-active):hover{ filter:saturate(.8) brightness(.85); }
+/* Full-bleed track: side cards slide off the screen edge instead of being cut off
+   inside the page margin, and no edge fade (a fading dark card smears grey on a light page).
+   Extra bottom padding keeps the card shadows from being clipped. */
+html[data-theme="light"] .svc-viewport{
+  margin:0 -8vw -34px; padding:26px 0 52px;
+  -webkit-mask-image:none; mask-image:none;
+}
+@media(max-width:768px){ html[data-theme="light"] .svc-viewport{ margin-left:-6vw; margin-right:-6vw; } }
 html[data-theme="light"] .svc-dots button{ background:rgba(21,19,26,.12); }
 html[data-theme="light"] .svc-dots button:hover{ background:rgba(21,19,26,.24); }
 html[data-theme="light"] .svc-dots button.active{ background:rgba(var(--c,238,6,97),.25); }
