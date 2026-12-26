@@ -48,14 +48,15 @@ profile-portrait.png               # hero portrait
 
 ## Theme system (dark and light)
 
-- Dark is the default. Light mode is `html[data-theme="light"]`. It overrides the tokens in section 19, plus a few hard-coded colours (the scrolled header, portrait frame, tags, carousel dots).
-- **Service cards stay dark in both themes on purpose**, because their artwork is dark. The cinematic café intro also stays dark.
+- Dark is the default. Light mode is `html[data-theme="light"]`, defined in section 19. It was redesigned to look calmer and more professional:
+  - A warm paper background `#F7F5F2`, white cards with hairline borders and soft neutral shadows (`--shadow-sm` / `--shadow-md`), and ink text `#15131A`.
+  - Pink is a refined raspberry accent (`--accent-1` `#D4145A`, `--accent-2` `#A50E47`).
+  - No pink glows, particles or noise.
+  - Buttons: the primary button is ink (`--ink`) and turns raspberry on hover. The outline button is white with an ink border.
+  - The portrait sits in a soft blush-neutral circle.
+- **In light mode, the Services section is a dark feature band** (`#121116`). It scopes dark tokens to `#services`, so the dark service artwork fits. The cinematic café intro stays dark in both themes.
 - The choice is saved in `localStorage` under the key `portfolio-theme`. A small script in `<head>` applies it before first paint, so the page never flashes the wrong theme.
-- **There are two toggles**, and both carry the class `.js-theme-toggle`:
-  - `#themeToggle`: the pill switch in the hero, which shows "Dark mode" or "Light mode".
-  - `#navThemeToggle`: the round icon button in the navbar (a sun in dark mode, a moon in light mode).
-
-  The shared script keeps both in sync. Switching cross-fades with the View Transitions API where the browser supports it.
+- **There is one toggle:** `#navThemeToggle`, the round icon button in the navbar (a sun in dark mode, a moon in light mode). It has the class `.js-theme-toggle`, and the script drives every element with that class. The hero used to have a second pill switch; Dulmini had it removed. Switching cross-fades with the View Transitions API where the browser supports it.
 - **To theme a new component:** use the CSS variables. If you have to hard-code a dark colour, add a matching `html[data-theme="light"] …` override in section 19.
 
 ## Design conventions
@@ -93,6 +94,8 @@ profile-portrait.png               # hero portrait
    - Pauses on hover, on keyboard focus, when less than 35% of the carousel is on screen, and when the tab is hidden. There's no autoplay under `prefers-reduced-motion`.
    - Hover: pointing at the centre card pauses autoplay (`:hover` checked every frame). Pointing at the right or left card brings it to the centre at once, where it waits the normal dwell time. That's one step per hover (`hoverLock`): the pointer has to come back over the centre card, or leave the carousel, before it moves again. The zones are worked out from the pointer's x position.
    - Navigation: click either side card, the ← → buttons (`#svcPrev` / `#svcNext`), the dots, swipe or drag, or the arrow keys.
+
+7. **Light theme redesign, and the hero switch removed.** See the "Theme system" section above.
 
 ## Open ideas and to-dos
 
