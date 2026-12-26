@@ -54,7 +54,7 @@ profile-portrait.png               # hero portrait
   - No pink glows, particles or noise.
   - Buttons: the primary button is ink (`--ink`) and turns raspberry on hover. The outline button is white with an ink border.
   - The portrait sits in a soft blush-neutral circle.
-- **In light mode, the Services section is a dark feature band** (`#121116`). It scopes dark tokens to `#services`, so the dark service artwork fits. The cinematic café intro stays dark in both themes.
+- **In light mode, the Services section uses the light page background, like every other section.** The service artwork has dark backgrounds baked in, so the cards stay dark tiles with soft neutral shadows. Side cards are dimmed with `filter`, not faded with `opacity`, because a faded dark tile looks grey on a light page. The cinematic café intro stays dark in both themes.
 - The choice is saved in `localStorage` under the key `portfolio-theme`. A small script in `<head>` applies it before first paint, so the page never flashes the wrong theme.
 - **There is one toggle:** `#navThemeToggle`, the round icon button in the navbar (a sun in dark mode, a moon in light mode). It has the class `.js-theme-toggle`, and the script drives every element with that class. The hero used to have a second pill switch; Dulmini had it removed. Switching cross-fades with the View Transitions API where the browser supports it.
 - **To theme a new component:** use the CSS variables. If you have to hard-code a dark colour, add a matching `html[data-theme="light"] …` override in section 19.

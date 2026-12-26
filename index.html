@@ -1334,21 +1334,21 @@ html[data-theme="light"] .project-thumb::after{ color:rgba(21,19,26,.10); }
 html[data-theme="light"] .project-thumb:not(.thumb-img){ background:linear-gradient(135deg,#F4ECE8,#EADBD4); }
 html[data-theme="light"] .case-link{ color:var(--ink); }
 
-/* Services: a dark feature band, so the dark artwork belongs on the page */
-html[data-theme="light"] #services{
-  --text:#F5F5F5; --text-dim:#A9A6AE; --border:rgba(255,255,255,.10); --card:#1B1A1F;
-  --accent-glow:#FF4F8F;
-  background:#121116; color:var(--text);
+/* Services: light section like the rest of the page. The artwork has dark
+   backgrounds baked in, so the cards are presented as dark tiles with soft shadows. */
+html[data-theme="light"] .svc-card{
+  color:#F5F5F5; border-color:rgba(21,19,26,.06);
+  box-shadow:0 2px 4px rgba(21,19,26,.06), 0 22px 36px -26px rgba(21,19,26,.55);
 }
-html[data-theme="light"] #services .svc-card{ color:#F5F5F5; }
-html[data-theme="light"] #services .svc-card p{ color:#B0B0B8; }
-html[data-theme="light"] #services .svc-dots button{ background:rgba(255,255,255,.16); }
-html[data-theme="light"] #services .svc-dots button:hover{ background:rgba(255,255,255,.3); }
-html[data-theme="light"] #services .svc-dots button.active{ background:rgba(var(--c,238,6,97),.3); }
-html[data-theme="light"] #services .svc-viewport{
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
-          mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
-}
+html[data-theme="light"] .svc-card p{ color:#B6B3BB; }
+/* Side cards stay solid (fading a dark tile on a light page turns it grey); they are dimmed and smaller instead */
+html[data-theme="light"] .svc-card:not(.is-active){ opacity:1; filter:saturate(.55) brightness(.72); }
+html[data-theme="light"] .svc-card:not(.is-active):hover{ filter:saturate(.8) brightness(.85); }
+html[data-theme="light"] .svc-dots button{ background:rgba(21,19,26,.12); }
+html[data-theme="light"] .svc-dots button:hover{ background:rgba(21,19,26,.24); }
+html[data-theme="light"] .svc-dots button.active{ background:rgba(var(--c,238,6,97),.25); }
+html[data-theme="light"] .svc-arrow{ background:#fff; box-shadow:var(--shadow-sm); }
+html[data-theme="light"] .svc-arrow:hover{ background:#fff; box-shadow:var(--shadow-md); }
 
 /* Footer */
 html[data-theme="light"] footer{ background:#FFFFFF; }
