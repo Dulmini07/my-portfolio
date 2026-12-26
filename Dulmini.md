@@ -97,6 +97,8 @@ profile-portrait.png               # hero portrait
 
 7. **Light theme redesign, and the hero switch removed.** See the "Theme system" section above.
 
+8. **TRIAL: light Services card (UX Research only).** In light mode, `.svc-card.art-ux` has a white background and dark text. Its artwork is shown with `filter: invert(1) hue-rotate(180deg) saturate(1.4)`, which turns the black background white while keeping the colours close to the original. If Dulmini likes it, apply the same treatment to the other `.svc-card.art-*` cards. If not, delete the "TRIAL" block in section 19. The carousel also re-centres whenever its own width changes (`ResizeObserver`), which fixed off-centre cards after switching theme.
+
 ## Open ideas and to-dos
 
 - [ ] Merge the navbar toggle branch into `main` (see item 2 above).
@@ -106,6 +108,8 @@ profile-portrait.png               # hero portrait
 - [ ] Projects card 03 (Land and Asset Valuation System) has no thumbnail image yet; it only shows a placeholder.
 
 ## Working agreements
+
+- **Merging:** Dulmini wants finished changes merged into `main` without being asked each time. Open a PR from the working branch and merge it, and Vercel deploys automatically.
 
 - Check visual changes in a browser at desktop width (about 1440px) and mobile width (about 390px), in **both** themes.
 - Keep everything in plain HTML, CSS and JS. Don't add a framework or a build step unless Dulmini asks for one.

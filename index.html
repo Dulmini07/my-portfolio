@@ -1351,6 +1351,13 @@ html[data-theme="light"] .svc-card p{ color:#B6B3BB; }
 /* Side cards stay solid (fading a dark tile on a light page turns it grey); they are dimmed and smaller instead */
 html[data-theme="light"] .svc-card:not(.is-active){ opacity:1; filter:saturate(.55) brightness(.72); }
 html[data-theme="light"] .svc-card:not(.is-active):hover{ filter:saturate(.8) brightness(.85); }
+/* TRIAL: light card for UX Research only. The artwork is inverted (black background
+   becomes white) and hue-rotated back so its colours stay close to the original. */
+html[data-theme="light"] .svc-card.art-ux{ background:#fff; color:var(--ink); border-color:rgba(21,19,26,.08); }
+html[data-theme="light"] .svc-card.art-ux::before{ filter:invert(1) hue-rotate(180deg) saturate(1.4); }
+html[data-theme="light"] .svc-card.art-ux p{ color:var(--text-dim); }
+html[data-theme="light"] .svc-card.art-ux:not(.is-active){ filter:saturate(.6) brightness(.94); }
+
 /* Full-bleed track: side cards slide off the screen edge instead of being cut off
    inside the page margin, and no edge fade (a fading dark card smears grey on a light page).
    Extra bottom padding keeps the card shadows from being clipped. */
@@ -2210,6 +2217,8 @@ statEls.forEach(el => statObserver.observe(el));
   viewport.addEventListener('pointerleave', endDrag);
 
   window.addEventListener('resize', () => withoutAnimation(layout));
+  // Re-centre when the carousel's own width changes, e.g. switching themes (light mode is full-bleed)
+  if ('ResizeObserver' in window) new ResizeObserver(() => withoutAnimation(layout)).observe(viewport);
   window.addEventListener('load', () => withoutAnimation(layout));
   withoutAnimation(render);
   requestAnimationFrame(tick);
