@@ -1304,21 +1304,29 @@ html[data-theme="light"] .back-to-top{ background:var(--ink); box-shadow:0 12px 
 /* Hero */
 html[data-theme="light"] .hero h1 .grad{ background:linear-gradient(120deg,#D4145A 10%,#8E0C3E 90%); -webkit-background-clip:text; background-clip:text; }
 html[data-theme="light"] .type-cursor{ background:var(--accent-1); }
-html[data-theme="light"] .portrait-glow{ background:radial-gradient(circle, rgba(212,20,90,.10) 0%, rgba(212,20,90,.04) 50%, transparent 70%); }
-html[data-theme="light"] .portrait-ring{ border-color:rgba(21,19,26,.14); box-shadow:none; }
+/* Portrait: soft blush backdrop, white mat and hairline instead of a dashed ring,
+   no grey haze over the jacket (the circle crops the photo cleanly) */
+html[data-theme="light"] .portrait-glow{ background:radial-gradient(circle, rgba(212,20,90,.12) 0%, rgba(212,20,90,.05) 48%, transparent 70%); }
+html[data-theme="light"] .portrait-ring{ border:1px solid rgba(212,20,90,.16); box-shadow:none; }
 html[data-theme="light"] .portrait-frame{
-  border:1px solid rgba(21,19,26,.08);
-  background:linear-gradient(165deg, #FBF3EF 0%, #F1E4DE 55%, #E9D7CF 100%);
-  box-shadow:0 2px 6px rgba(21,19,26,.05), 0 40px 70px -40px rgba(21,19,26,.45);
+  border:0;
+  background:radial-gradient(circle at 50% 32%, #FFFFFF 0%, #F8EBEF 42%, #EDD3DC 100%);
+  box-shadow:
+    0 0 0 8px #FFFFFF,
+    0 0 0 9px rgba(21,19,26,.07),
+    0 30px 60px -28px rgba(120,20,60,.35),
+    0 12px 24px -16px rgba(21,19,26,.18);
 }
 html[data-theme="light"] .portrait-frame:hover{
-  border-color:rgba(212,20,90,.35);
-  box-shadow:0 2px 6px rgba(21,19,26,.05), 0 46px 80px -40px rgba(21,19,26,.5);
+  box-shadow:
+    0 0 0 8px #FFFFFF,
+    0 0 0 9px rgba(212,20,90,.25),
+    0 36px 70px -28px rgba(120,20,60,.42),
+    0 14px 28px -16px rgba(21,19,26,.2);
 }
-html[data-theme="light"] .portrait-img{ filter:drop-shadow(0 14px 24px rgba(21,19,26,.18)); }
-html[data-theme="light"] .portrait-bottom-vignette{
-  background:linear-gradient(to bottom, transparent 0%, rgba(233,215,207,.6) 60%, rgba(233,215,207,.95) 100%);
-}
+html[data-theme="light"] .portrait-img{ filter:drop-shadow(0 10px 18px rgba(80,20,40,.18)); }
+html[data-theme="light"] .portrait-bottom-vignette{ display:none; }
+@media(max-width:600px){ html[data-theme="light"] .portrait-ring{ display:none; } }
 html[data-theme="light"] .scroll-indicator .line{ background:linear-gradient(rgba(21,19,26,.5),transparent); }
 
 /* Cards: white, hairline border, soft shadow; hover lifts with a neutral shadow */
