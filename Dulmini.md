@@ -97,7 +97,7 @@ profile-portrait.png               # hero portrait
 
 7. **Light theme redesign, and the hero switch removed.** See the "Theme system" section above.
 
-8. **TRIAL: light Services card (UX Research only).** In light mode, `.svc-card.art-ux` has a white background and dark text. Its artwork is shown with `filter: invert(1) hue-rotate(180deg) saturate(1.4)`, which turns the black background white while keeping the colours close to the original. If Dulmini likes it, apply the same treatment to the other `.svc-card.art-*` cards. If not, delete the "TRIAL" block in section 19. The carousel also re-centres whenever its own width changes (`ResizeObserver`), which fixed off-centre cards after switching theme.
+8. **Light Services card trial (decided: keep dark cards).** A white UX Research card with inverted artwork was tried and then removed at Dulmini's request. All service cards stay dark tiles in both themes. The fix from that change stays: the carousel re-centres when its own width changes (`ResizeObserver`), so cards don't end up off-centre after switching theme.
 
 ## Open ideas and to-dos
 
