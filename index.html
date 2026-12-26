@@ -2063,7 +2063,7 @@ statEls.forEach(el => statObserver.observe(el));
   const logical = p => ((p % n) + n) % n;
 
   let pos = n, elapsed = 0, last = performance.now(), dragged = false;
-  let hovering = false, focused = false, inView = true, down = false;
+  let focused = false, inView = true, down = false;
 
   function layout(){
     const card = all[pos];
@@ -2118,8 +2118,9 @@ statEls.forEach(el => statObserver.observe(el));
   });
 
   // Pause while the visitor is reading (hover), using the keyboard, or the carousel is off screen
-  root.addEventListener('mouseenter', () => hovering = true);
-  root.addEventListener('mouseleave', () => hovering = false);
+  // Hover is read every frame (not only on mouseenter), so it also pauses when the
+  // page is scrolled so that the cards slide under a resting mouse pointer.
+  const isHovered = () => viewport.matches(':hover');
   root.addEventListener('focusin', e => { focused = e.target.matches(':focus-visible'); });
   root.addEventListener('focusout', () => focused = false);
   if ('IntersectionObserver' in window){
@@ -2130,7 +2131,7 @@ statEls.forEach(el => statObserver.observe(el));
   function tick(now){
     const dt = Math.min(now - last, 100);
     last = now;
-    const paused = reduceMotion || hovering || focused || down || !inView || document.hidden;
+    const paused = reduceMotion || isHovered() || focused || down || !inView || document.hidden;
     if (!paused){
       elapsed += dt;
       if (elapsed >= DWELL) go(1);
