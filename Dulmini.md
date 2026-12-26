@@ -87,6 +87,12 @@ profile-portrait.png               # hero portrait
    - **Optional:** after activation, FormSubmit's email offers a random alias string. Replacing the email in the form's `action` with that alias keeps the address out of the HTML for spam bots.
    - The JS is in the "CONTACT FORM" block at the end of the main `<script>`.
 
+5. **Footer social links.** LinkedIn, Behance and Dribbble now link to the real profiles and open in a new tab. They're white outlined circles that fill with the site accent on hover. Dulmini chose this over brand-coloured tiles.
+6. **Services carousel loops endlessly.** The JS clones the full card set on both sides of `#svcTrack`. After sliding onto a clone, it jumps without animation to the matching original, using the `.no-anim` class on the track.
+   - Autoplay: `DWELL = 2800` ms per card (about 0.8s of slide plus 2s on screen). The active dot fills as a progress bar, using the `--p` CSS variable.
+   - Pauses on hover, on keyboard focus, when less than 35% of the carousel is on screen, and when the tab is hidden. There's no autoplay under `prefers-reduced-motion`.
+   - Navigation: click either side card, the ← → buttons (`#svcPrev` / `#svcNext`), the dots, swipe or drag, or the arrow keys.
+
 ## Open ideas and to-dos
 
 - [ ] Merge the navbar toggle branch into `main` (see item 2 above).

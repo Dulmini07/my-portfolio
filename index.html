@@ -1031,10 +1031,27 @@ header.intro-hidden{
   .svc-card.has-art.art-mobile::before,.svc-card.has-art.art-mobile.is-active::before{ height:90%; }
 }
 .svc-card.has-art .svc-body{ justify-content:flex-start; padding-top:42px; max-width:48%; }
-.svc-dots{ display:flex; justify-content:center; gap:10px; margin-top:20px; }
-.svc-dots button{ width:28px; height:6px; border-radius:6px; background:rgba(255,255,255,.14); transition:width .5s var(--ease), background .4s ease; }
+.svc-controls{ display:flex; align-items:center; justify-content:center; gap:18px; margin-top:20px; }
+.svc-dots{ display:flex; justify-content:center; gap:10px; }
+.svc-dots button{ position:relative; overflow:hidden; width:28px; height:6px; border-radius:6px; background:rgba(255,255,255,.14); transition:width .5s var(--ease), background .4s ease; }
 .svc-dots button:hover{ background:rgba(255,255,255,.3); }
-.svc-dots button.active{ width:54px; background:rgb(var(--c,238,6,97)); }
+/* Active dot doubles as the autoplay progress bar */
+.svc-dots button.active{ width:54px; background:rgba(var(--c,238,6,97),.3); }
+.svc-dots button.active::after{
+  content:''; position:absolute; inset:0; border-radius:inherit; background:rgb(var(--c,238,6,97));
+  transform-origin:left center; transform:scaleX(var(--p,1));
+}
+.svc-arrow{
+  width:42px; height:42px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text); border:1px solid var(--border); background:var(--card);
+  transition:border-color .3s ease, background .3s ease, transform .3s var(--ease), color .3s ease;
+}
+.svc-arrow svg{ width:18px; height:18px; }
+.svc-arrow:hover{ border-color:rgb(var(--c,238,6,97)); background:rgba(var(--c,238,6,97),.14); transform:translateY(-2px); }
+.svc-arrow:focus-visible{ outline:2px solid rgb(var(--c,238,6,97)); outline-offset:3px; }
+/* Used for the instant jump from a cloned card back to its original (endless loop) */
+.svc-track.no-anim, .svc-track.no-anim .svc-card, .svc-track.no-anim .svc-card::before{ transition:none !important; }
 @media(max-width:600px){
   .svc-card{ height:410px; border-radius:24px; }
   .svc-body{ max-width:100%; padding:30px 26px; justify-content:flex-start; }
@@ -1316,7 +1333,7 @@ html[data-theme="light"] .svc-card{ color:#F5F5F5; box-shadow:0 24px 60px -30px 
 html[data-theme="light"] .svc-card p{ color:#B0B0B8; }
 html[data-theme="light"] .svc-dots button{ background:rgba(22,17,26,.14); }
 html[data-theme="light"] .svc-dots button:hover{ background:rgba(22,17,26,.28); }
-html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,97)); }
+html[data-theme="light"] .svc-dots button.active{ background:rgba(var(--c,238,6,97),.3); }
 </style>
 </head>
 <body>
@@ -1691,7 +1708,11 @@ html[data-theme="light"] .svc-dots button.active{ background:rgb(var(--c,238,6,9
     </article>
       </div>
     </div>
-    <div class="svc-dots" id="svcDots"><button type="button" aria-label="Show UX Research"></button><button type="button" aria-label="Show UI Design"></button><button type="button" aria-label="Show Mobile App Design"></button><button type="button" aria-label="Show Web Design"></button><button type="button" aria-label="Show Wireframing"></button><button type="button" aria-label="Show Interactive Prototyping"></button><button type="button" aria-label="Show Design Systems"></button></div>
+    <div class="svc-controls">
+      <button type="button" class="svc-arrow" id="svcPrev" aria-label="Previous service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="svc-dots" id="svcDots"><button type="button" aria-label="Show UX Research"></button><button type="button" aria-label="Show UI Design"></button><button type="button" aria-label="Show Mobile App Design"></button><button type="button" aria-label="Show Web Design"></button><button type="button" aria-label="Show Wireframing"></button><button type="button" aria-label="Show Interactive Prototyping"></button><button type="button" aria-label="Show Design Systems"></button></div>
+      <button type="button" class="svc-arrow" id="svcNext" aria-label="Next service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
   </div>
 </section>
 
@@ -2021,45 +2042,109 @@ statEls.forEach(el => statObserver.observe(el));
   if (!root) return;
   const viewport = document.getElementById('svcViewport');
   const track = document.getElementById('svcTrack');
-  const cards = [...track.children];
+  const originals = [...track.children];
   const dots = [...document.getElementById('svcDots').children];
-  let idx = 0, timer = null, hovering = false, dragged = false;
+  const n = originals.length;
+  const DWELL = 2800;   // ms per card, counted from the start of the slide (~0.8s slide + ~2s on screen)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Endless loop: a full set of clones on each side, so there is always a card
+  // to the left and right. After sliding onto a clone we jump, without animation,
+  // to the matching original.
+  const makeClone = c => {
+    const k = c.cloneNode(true);
+    k.classList.add('is-clone');
+    k.setAttribute('aria-hidden', 'true');   // hidden from screen readers, but still clickable
+    return k;
+  };
+  track.prepend(...originals.map(makeClone));
+  track.append(...originals.map(makeClone));
+  const all = [...track.children];
+  const logical = p => ((p % n) + n) % n;
+
+  let pos = n, elapsed = 0, last = performance.now(), dragged = false;
+  let hovering = false, focused = false, inView = true, down = false;
 
   function layout(){
-    const card = cards[idx];
+    const card = all[pos];
     const x = card.offsetLeft + card.offsetWidth / 2;
     track.style.transform = `translateX(${viewport.clientWidth / 2 - x}px)`;
   }
   function render(){
-    cards.forEach((c,i) => c.classList.toggle('is-active', i === idx));
-    dots.forEach((d,i) => d.classList.toggle('active', i === idx));
-    root.style.setProperty('--c', getComputedStyle(cards[idx]).getPropertyValue('--c'));
+    all.forEach((c,i) => c.classList.toggle('is-active', i === pos));
+    const li = logical(pos);
+    dots.forEach((d,i) => {
+      d.classList.toggle('active', i === li);
+      d.setAttribute('aria-current', i === li ? 'true' : 'false');
+    });
+    root.style.setProperty('--c', getComputedStyle(originals[li]).getPropertyValue('--c'));
     layout();
   }
-  function go(i, user){
-    idx = (i + cards.length) % cards.length;
-    render();
-    if (user) restart();
+  function withoutAnimation(fn){
+    track.classList.add('no-anim');
+    fn();
+    void track.offsetWidth;            // apply the jump before re-enabling transitions
+    track.classList.remove('no-anim');
   }
-  function restart(){
-    clearInterval(timer);
-    timer = setInterval(() => { if (!hovering && !document.hidden) go(idx + 1); }, 5500);
+  // If we're sitting on a clone, move to the identical original instantly.
+  function normalize(){
+    if (pos >= n && pos < 2 * n) return;
+    withoutAnimation(() => { pos = n + logical(pos); render(); });
+  }
+  function go(delta, user){
+    if (!delta) return;
+    normalize();
+    pos += delta;
+    render();
+    elapsed = 0;
+    if (user) last = performance.now();
+  }
+  function goToLogical(i){
+    let d = i - logical(pos);
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    go(d, true);
   }
 
-  dots.forEach((d,i) => d.addEventListener('click', () => go(i, true)));
-  cards.forEach((c,i) => c.addEventListener('click', () => { if (!dragged && i !== idx) go(i, true); }));
-  viewport.addEventListener('mouseenter', () => hovering = true);
-  viewport.addEventListener('mouseleave', () => hovering = false);
+  track.addEventListener('transitionend', e => { if (e.target === track && e.propertyName === 'transform') normalize(); });
+
+  document.getElementById('svcNext').addEventListener('click', () => go(1, true));
+  document.getElementById('svcPrev').addEventListener('click', () => go(-1, true));
+  dots.forEach((d,i) => d.addEventListener('click', () => goToLogical(i)));
+  all.forEach((c,i) => c.addEventListener('click', () => { if (!dragged && i !== pos) go(i - pos, true); }));
   viewport.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight'){ go(idx + 1, true); e.preventDefault(); }
-    if (e.key === 'ArrowLeft'){ go(idx - 1, true); e.preventDefault(); }
+    if (e.key === 'ArrowRight'){ go(1, true); e.preventDefault(); }
+    if (e.key === 'ArrowLeft'){ go(-1, true); e.preventDefault(); }
   });
 
-  // drag / swipe
-  let startX = 0, startTx = 0, down = false, dx = 0;
+  // Pause while the visitor is reading (hover), using the keyboard, or the carousel is off screen
+  root.addEventListener('mouseenter', () => hovering = true);
+  root.addEventListener('mouseleave', () => hovering = false);
+  root.addEventListener('focusin', e => { focused = e.target.matches(':focus-visible'); });
+  root.addEventListener('focusout', () => focused = false);
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }, { threshold: 0.35 }).observe(root);
+  }
+
+  // Autoplay clock; also drives the progress bar in the active dot
+  function tick(now){
+    const dt = Math.min(now - last, 100);
+    last = now;
+    const paused = reduceMotion || hovering || focused || down || !inView || document.hidden;
+    if (!paused){
+      elapsed += dt;
+      if (elapsed >= DWELL) go(1);
+    }
+    root.style.setProperty('--p', reduceMotion ? 1 : Math.min(elapsed / DWELL, 1).toFixed(3));
+    requestAnimationFrame(tick);
+  }
+
+  // Drag / swipe
+  let startX = 0, startTx = 0, dx = 0;
   const currentTx = () => new DOMMatrix(getComputedStyle(track).transform).m41;
   viewport.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    normalize();
     down = true; dragged = false; dx = 0; startX = e.clientX; startTx = currentTx();
   });
   viewport.addEventListener('pointermove', e => {
@@ -2071,7 +2156,7 @@ statEls.forEach(el => statObserver.observe(el));
   function endDrag(){
     if (!down) return;
     down = false; viewport.classList.remove('dragging');
-    if (dragged && Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1), true);
+    if (dragged && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1, true);
     else layout();
     setTimeout(() => dragged = false, 0);
   }
@@ -2079,9 +2164,10 @@ statEls.forEach(el => statObserver.observe(el));
   viewport.addEventListener('pointercancel', endDrag);
   viewport.addEventListener('pointerleave', endDrag);
 
-  window.addEventListener('resize', layout);
-  window.addEventListener('load', layout);
-  render(); restart();
+  window.addEventListener('resize', () => withoutAnimation(layout));
+  window.addEventListener('load', () => withoutAnimation(layout));
+  withoutAnimation(render);
+  requestAnimationFrame(tick);
 })();
 
 /* =========================================================================
