@@ -91,6 +91,7 @@ profile-portrait.png               # hero portrait
 6. **Services carousel loops endlessly.** The JS clones the full card set on both sides of `#svcTrack`. After sliding onto a clone, it jumps without animation to the matching original, using the `.no-anim` class on the track.
    - Autoplay: `DWELL = 2800` ms per card (about 0.8s of slide plus 2s on screen). The active dot fills as a progress bar, using the `--p` CSS variable.
    - Pauses on hover, on keyboard focus, when less than 35% of the carousel is on screen, and when the tab is hidden. There's no autoplay under `prefers-reduced-motion`.
+   - Hover: pointing at the centre card pauses autoplay (`:hover` checked every frame). Pointing at the right or left card brings it to the centre at once, where it waits the normal dwell time. That's one step per hover (`hoverLock`): the pointer has to come back over the centre card, or leave the carousel, before it moves again. The zones are worked out from the pointer's x position.
    - Navigation: click either side card, the ← → buttons (`#svcPrev` / `#svcNext`), the dots, swipe or drag, or the arrow keys.
 
 ## Open ideas and to-dos

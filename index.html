@@ -2120,7 +2120,27 @@ statEls.forEach(el => statObserver.observe(el));
   // Pause while the visitor is reading (hover), using the keyboard, or the carousel is off screen
   // Hover is read every frame (not only on mouseenter), so it also pauses when the
   // page is scrolled so that the cards slide under a resting mouse pointer.
-  const isHovered = () => viewport.matches(':hover');
+  // Only the centre card pauses autoplay; side cards are for navigating.
+  const isHovered = () => all[pos].matches(':hover');
+
+  // Hover-to-navigate: pointing at the card on the right or left brings it to the
+  // centre straight away, where it waits for the normal dwell time. One step per
+  // hover: the pointer must return to the centre card (or leave) before the next.
+  let hoverLock = false;
+  // Zones come from the pointer's position, not from the card under it, because
+  // cards slide under the pointer while they move.
+  viewport.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || down) return;
+    const r = viewport.getBoundingClientRect();
+    const offset = e.clientX - (r.left + r.width / 2);
+    const half = all[pos].offsetWidth / 2;
+    if (Math.abs(offset) < half * 0.85){ hoverLock = false; return; }   // over the centre card
+    if (Math.abs(offset) < half + 14 || hoverLock) return;               // edge of the centre card or the gap
+    if (!e.target.closest('.svc-card')) return;                          // must point at a card
+    hoverLock = true;
+    go(offset > 0 ? 1 : -1, true);
+  });
+  viewport.addEventListener('pointerleave', () => { hoverLock = false; });
   root.addEventListener('focusin', e => { focused = e.target.matches(':focus-visible'); });
   root.addEventListener('focusout', () => focused = false);
   if ('IntersectionObserver' in window){
