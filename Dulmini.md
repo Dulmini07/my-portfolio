@@ -19,13 +19,10 @@ index.html                         # the whole portfolio: one <style> block, the
 lanka-property-case-study.html     # case study page (dark theme only, has its own :root tokens)
 images/safewalk-cover.png          # SafeWalk project thumbnail
 images/lanka-study/slice-01..14.webp   # case study images
-Woman_typing_on_laptop_7aeaa987_1080p.mp4   # intro video (café scene)
-cafe-foreground.png                # intro foreground layer over the video
-portfolio-laptop-screen.png        # image shown on the laptop screen in the intro
 profile-portrait.png               # hero portrait
 ```
 
-**Unused files.** These are left over from an older "luxury door" intro, and nothing references them: `luxury-door-*.png`, `luxury-gloved-hand.png`, `luxury-welcome-sign.png`, `door-latch.wav`, `da-monogram-calligraphy.png`, `Woman_sitting_at_desk_in_1080p_*.mp4` and `Screenshot 2026-10-24 185537.png`. They can be deleted to shrink the repo, but check with Dulmini first.
+**Unused files.** Nothing references these any more. `Woman_typing_on_laptop_7aeaa987_1080p.mp4`, `cafe-foreground.png` and `portfolio-laptop-screen.png` were left over from the café intro. The rest are from an older "luxury door" intro: `luxury-door-*.png`, `luxury-gloved-hand.png`, `luxury-welcome-sign.png`, `door-latch.wav`, `da-monogram-calligraphy.png`, `Woman_sitting_at_desk_in_1080p_*.mp4` and `Screenshot 2026-10-24 185537.png`. They can be deleted to shrink the repo, but check with Dulmini first.
 
 **Working with `index.html`.** It's very large because some CSS lines hold base64 images, such as the service card art (`.svc-card.art-*`) and the Lanka thumbnail. Never print the whole file. Search with `grep -n`, read with `cut -c1-200`, and make exact, targeted edits.
 
@@ -39,12 +36,21 @@ profile-portrait.png               # hero portrait
 **Markup, top to bottom:**
 1. `#loader`, progress bar, custom cursor, particles.
 2. `<header id="header">`: logo, `.nav-links`, and `.header-actions`, which holds the navbar theme toggle and the hamburger.
-3. `#cinematic-track` / `#cinematic-stage`: a scroll-controlled zoom intro (café video, then a zoom into the laptop screen), with a sound on/off toggle and a "Scroll to explore" prompt.
+3. `#cinematic-track` / `#cinematic-stage`: the **"From idea to experience"** scroll-driven intro (replaced the café video intro). It is built with pure CSS 3D panels plus a `<canvas>` starfield and grid, with no libraries or video. The track is 560vh tall, and scroll progress `p` drives everything:
+   - **0–0.13 title:** "Shaping ideas into *experiences*".
+   - **01 Research:** a persona, insight notes and a test-results card fly in as wireframes.
+   - **02 Structure:** they align around a browser window, with a user flow and a blueprint grid floor.
+   - **03 Craft:** the wireframes cross-fade into hi-fi UI (components, the SafeWalk-style phone).
+   - **04 Experience:** the satellites fly past, the camera dives into the browser, and the page fades through the background colour into the real hero.
+   - Panel positions are in the `PANELS` table in the controller script (`s` = scattered, `a` = aligned).
+   - The browser window's mini hero uses theme variables, so it matches light mode too.
+   - Sound: "Sound on" plays an ambient pad generated with Web Audio, so there is no audio file. It brightens as you scroll and fades out at the end.
+   - The intro always stays dark. Mouse movement adds parallax.
 4. `#home` (hero): the theme switch, "Hi, I'm Dulmini Abeyweera", the typing role line, CTAs and the portrait.
 5. `#about`, `#experience`, `#skills`, `#tools`, `#projects`, `#services` (carousel), `#certificates`, `#contact`, then the footer and `#backToTop`.
 
 **JS** (one `<script>` at the end of `<body>`, plus a tiny theme bootstrap script in `<head>`):
-- The theme toggle logic comes first, followed by the loader, cursor, nav/scroll, typing effect (`const roles = [...]`), reveal-on-scroll, carousel, sound toggle and the cinematic scroll/zoom logic.
+- The theme toggle logic comes first, followed by the loader, cursor, nav/scroll, typing effect (`const roles = [...]`), reveal-on-scroll, carousel, sound toggle and the cinematic intro controller.
 
 ## Theme system (dark and light)
 
@@ -100,6 +106,8 @@ profile-portrait.png               # hero portrait
 8. **Light Services card trial (decided: keep dark cards).** A white UX Research card with inverted artwork was tried and then removed at Dulmini's request. All service cards stay dark tiles in both themes. The fix from that change stays: the carousel re-centres when its own width changes (`ResizeObserver`), so cards don't end up off-centre after switching theme.
 
 9. **Alternating section tones (tried, then removed).** Two light-mode background tones per section were tried. Dulmini preferred the single paper background (`--bg` `#F7F5F2`) for every section, so keep it that way.
+
+10. **New cinematic intro, "From idea to experience".** It replaced the café video intro. See item 3 under "Page structure".
 
 ## Open ideas and to-dos
 
