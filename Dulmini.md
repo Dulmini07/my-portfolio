@@ -37,7 +37,7 @@ profile-portrait.png               # hero portrait
 1. `#loader`, progress bar, custom cursor, particles.
 2. `<header id="header">`: logo, `.nav-links`, and `.header-actions`, which holds the navbar theme toggle and the hamburger.
 3. `#cinematic-track` / `#cinematic-stage`: the scroll-driven cinematic intro, built with no libraries or video. The track is 300vh tall, about two screens of scrolling. Scroll progress `p` drives one shot, **"through the o"**:
-   - **0–0.06 title:** "Shaping ideas into *experiences*" over a canvas starfield. Dulmini loves this part; keep it.
+   - **0–0.06 title:** "Shaping ideas into *experiences*" over a canvas starfield (the faint perspective grid was removed at her request). Dulmini loves this part; keep it.
    - **0.06–0.90:**
      - The title scales up around the **o in "into"** (`#ixO`), whose counter opens as a glowing portal (`#ixPortal`).
      - Through the portal you see a live copy of the real hero (`#ixReveal`, cloned from `#home` by the script, with its typed role mirrored).
