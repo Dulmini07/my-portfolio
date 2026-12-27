@@ -36,16 +36,15 @@ profile-portrait.png               # hero portrait
 **Markup, top to bottom:**
 1. `#loader`, progress bar, custom cursor, particles.
 2. `<header id="header">`: logo, `.nav-links`, and `.header-actions`, which holds the navbar theme toggle and the hamburger.
-3. `#cinematic-track` / `#cinematic-stage`: the **"From idea to experience"** scroll-driven intro (replaced the café video intro). It is built with pure CSS 3D panels plus a `<canvas>` starfield and grid, with no libraries or video. The track is 560vh tall, and scroll progress `p` drives everything:
-   - **0–0.13 title:** "Shaping ideas into *experiences*".
-   - **01 Research:** a persona, insight notes and a test-results card fly in as wireframes.
-   - **02 Structure:** they align around a browser window, with a user flow and a blueprint grid floor.
-   - **03 Craft:** the wireframes cross-fade into hi-fi UI (components, the SafeWalk-style phone).
-   - **04 Experience:** the satellites fly past, the camera dives into the browser, and the page fades through the background colour into the real hero.
-   - Panel positions are in the `PANELS` table in the controller script (`s` = scattered, `a` = aligned).
-   - The browser window's mini hero uses theme variables, so it matches light mode too.
-   - Sound: "Sound on" plays an ambient pad generated with Web Audio, so there is no audio file. It brightens as you scroll and fades out at the end.
+3. `#cinematic-track` / `#cinematic-stage`: the scroll-driven cinematic intro. It replaced the café video intro, and it is built with pure CSS 3D panels plus a `<canvas>` starfield and grid, with no libraries or video. The track is 300vh tall, about two screens of scrolling. Scroll progress `p` drives one continuous shot:
+   - **0–0.18 title:** "Shaping ideas into *experiences*". Dulmini likes this part; keep it as it is.
+   - **0.10–0.50:** the portfolio screen rises tilted out of the dark, with a light sweep and reflection. Hi-fi UI fragments (persona, insight notes, test results, user flow, components, phone) drift around it at different depths, and a "Step inside" caption appears.
+   - **0.50–0.88:** the camera pushes deeper. The fragments fly past, the screen fills the view, and it fades through the page colour into the real hero.
+   - Fragment positions are in the `PANELS` table in the controller script.
+   - The screen's mini hero uses theme variables, so it matches light mode too.
+   - Sound: "Sound on" plays an ambient pad generated with Web Audio, so there is no audio file.
    - The intro always stays dark. Mouse movement adds parallax.
+   - Dulmini rejected an earlier four-chapter version (Research, Structure, Craft, Experience) as too much scrolling.
 4. `#home` (hero): the theme switch, "Hi, I'm Dulmini Abeyweera", the typing role line, CTAs and the portrait.
 5. `#about`, `#experience`, `#skills`, `#tools`, `#projects`, `#services` (carousel), `#certificates`, `#contact`, then the footer and `#backToTop`.
 
@@ -107,7 +106,7 @@ profile-portrait.png               # hero portrait
 
 9. **Alternating section tones (tried, then removed).** Two light-mode background tones per section were tried. Dulmini preferred the single paper background (`--bg` `#F7F5F2`) for every section, so keep it that way.
 
-10. **New cinematic intro, "From idea to experience".** It replaced the café video intro. See item 3 under "Page structure".
+10. **New cinematic intro.** It replaced the café video intro, first as four chapters and then as one shorter continuous shot. See item 3 under "Page structure".
 
 ## Open ideas and to-dos
 
