@@ -162,198 +162,235 @@ header.intro-hidden{
 
 
 /* =========================================================================
-   CINEMATIC INTRO — SCROLL-CONTROLLED ZOOM (COZY CAFÉ SCENE)
+   CINEMATIC INTRO — "FROM IDEA TO EXPERIENCE" (scroll-driven 3D journey)
+   A UX process told in four chapters: Research, Structure, Craft, Experience.
+   Pure CSS 3D + a canvas starfield/grid; no libraries. Always dark.
    ========================================================================= */
-.cinematic-track {
-  position: relative;
-  width: 100%;
-  height: 280vh;
-  margin-bottom: -100vh;
-  background: transparent;
-  pointer-events: none;
-  z-index: 20;
+.cinematic-track{
+  position:relative; width:100%; height:560vh; margin-bottom:-100vh;
+  background:transparent; pointer-events:none; z-index:20;
 }
-
-.cinematic-stage {
-  position: sticky;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  background: #000000;
-  pointer-events: auto;
-  z-index: 20;
+.cinematic-stage{
+  position:sticky; top:0; left:0; width:100%; height:100vh; height:100dvh;
+  overflow:hidden; background:#050407; pointer-events:auto; z-index:20;
+  color:#F5F5F5; isolation:isolate;
 }
+.cinematic-stage.is-passed{ pointer-events:none; visibility:hidden; }
 
-.cinematic-stage.is-passed {
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.cinematic-video-frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-}
-
-.cinematic-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  display: block;
-}
-
-.cinematic-laptop-wrapper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1920px;
-  height: 1080px;
-  pointer-events: none;
-  z-index: 1;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-
-/* Static Foreground: Woman, body, hands, desk, coffee cup remain 100% stable */
-.cafe-foreground-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-  z-index: 5;
-  user-select: none;
-}
-
-/* Subtle Red & Warm Amber Lighting Enhancement */
-.cafe-lighting-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-  mix-blend-mode: screen;
+.ix-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:0; display:block; }
+.ix-aurora{
+  position:absolute; left:50%; top:50%; width:120vmax; height:120vmax; z-index:0; pointer-events:none;
+  transform:translate(-50%,-50%);
   background:
-    /* Pillar wall sconce: subtle reddish-orange warmth */
-    radial-gradient(circle 7% at 36.72% 26.85%, rgba(201, 74, 54, 0.22) 0%, rgba(222, 5, 91, 0.12) 40%, rgba(255, 180, 92, 0.06) 75%, transparent 100%),
-    /* Left pendant lamp: warm amber with soft red undertone */
-    radial-gradient(circle 7.5% at 3.96% 24.54%, rgba(222, 5, 91, 0.20) 0%, rgba(201, 74, 54, 0.12) 45%, rgba(255, 180, 92, 0.05) 80%, transparent 100%),
-    /* Wall reflections: soft ambient red-orange warmth */
-    radial-gradient(ellipse 18% 16% at 10.42% 30.56%, rgba(201, 74, 54, 0.08) 0%, rgba(222, 5, 91, 0.05) 50%, transparent 85%);
+    radial-gradient(closest-side, rgba(238,6,97,.20), rgba(238,6,97,.06) 45%, transparent 70%);
+  opacity:.35; mix-blend-mode:screen;
+}
+.ix-vignette{
+  position:absolute; inset:0; z-index:4; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,.55) 80%, rgba(0,0,0,.85) 100%);
+}
+.ix-grain{
+  position:absolute; inset:-50%; z-index:5; pointer-events:none; opacity:.06;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:ixGrain 1.2s steps(6) infinite;
+}
+@keyframes ixGrain{
+  0%{transform:translate(0,0)} 20%{transform:translate(-4%,3%)} 40%{transform:translate(3%,-5%)}
+  60%{transform:translate(-6%,-2%)} 80%{transform:translate(5%,4%)} 100%{transform:translate(0,0)}
 }
 
-/* BARISTA Sign: Continuous, perfectly uniform red-pink glow across all 7 letters (B to A) */
-.barista-sign-glow {
-  position: absolute;
-  top: 24.54%;
-  left: 11.88%;
-  width: 15.31%;
-  height: 9.72%;
-  border-radius: 20px;
-  pointer-events: none;
-  background:
-    /* Letter core blend: warm amber (#FFB45C) and subtle soft red-pink (#DE055B) */
-    linear-gradient(to right,
-      rgba(222, 5, 91, 0.16) 0%,
-      rgba(255, 180, 92, 0.10) 8%,
-      rgba(222, 5, 91, 0.14) 50%,
-      rgba(255, 180, 92, 0.10) 92%,
-      rgba(222, 5, 91, 0.16) 100%
-    );
-  box-shadow:
-    /* Close red-pink contour halo */
-    0 0 16px 4px rgba(222, 5, 91, 0.26),
-    /* Uniform soft red-pink outer glow encompassing all letters */
-    0 0 38px 12px rgba(222, 5, 91, 0.22),
-    /* Ambient reddish warmth on textured wall with natural light falloff */
-    0 0 75px 24px rgba(201, 74, 54, 0.16);
-  filter: blur(2px);
+/* 3D world */
+.ix-world{ position:absolute; inset:0; z-index:2; perspective:1400px; perspective-origin:50% 48%; pointer-events:none; }
+.ix-camera{ position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
+.ix-panel{
+  position:absolute; left:0; top:0; transform-style:preserve-3d; opacity:0;
+  border-radius:16px; will-change:transform, opacity;
 }
-
-/* Precision-clipped Display Area matching physical laptop screen glass boundaries (Percentage-based & Fully Responsive) */
-.cinematic-laptop-screen-viewport {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-  clip-path: polygon(32.0833% 55.0000%, 46.0417% 52.4074%, 49.3750% 75.9259%, 34.6354% 77.7778%);
-  -webkit-clip-path: polygon(32.0833% 55.0000%, 46.0417% 52.4074%, 49.3750% 75.9259%, 34.6354% 77.7778%);
+.ix-panel.ix-main{ will-change:auto; } /* keeps the text sharp while it scales up */
+.ix-layer{ position:absolute; inset:0; border-radius:inherit; overflow:hidden; }
+.ix-wire{
+  border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.018);
+  box-shadow:0 0 0 1px rgba(238,6,97,.05), inset 0 0 40px rgba(238,6,97,.04);
 }
-
-/* Real Portfolio mapped to Laptop Screen with Exact Homography Perspective */
-.cinematic-laptop-screen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1440px;
-  height: 960px;
-  transform-origin: 0 0;
-  overflow: hidden;
-  filter: brightness(0.92) contrast(1.04);
+.ix-wire i{ position:absolute; display:block; border-radius:4px; background:rgba(255,255,255,.13); }
+.ix-wire i.o{ background:none; border:1px dashed rgba(255,255,255,.32); }
+.ix-wire i.c{ border-radius:50%; }
+.ix-wire .ix-x{ position:absolute; inset:0; }
+.ix-wire .ix-x::before,.ix-wire .ix-x::after{
+  content:''; position:absolute; left:50%; top:50%; width:140%; height:1px; background:rgba(255,255,255,.12);
+  transform:translate(-50%,-50%) rotate(var(--a,32deg));
 }
-
-.laptop-screen-content {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
+.ix-wire .ix-x::after{ --a:-32deg; }
+.ix-hifi{
+  background:linear-gradient(160deg,#17131B 0%,#0E0C11 100%); border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9), 0 0 60px -20px rgba(238,6,97,.25);
+  opacity:0; font-family:var(--font-body); color:#F2F0F4;
 }
-
-/* Natural glass glare and subtle sheen on laptop screen */
-.screen-glare {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(130deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 42%, transparent 68%),
-              radial-gradient(ellipse at 85% 15%, rgba(255, 220, 180, 0.08) 0%, transparent 50%);
-  pointer-events: none;
+.ix-label{
+  position:absolute; left:0; top:-26px; font:600 10px/1 var(--font-body); letter-spacing:2.2px;
+  text-transform:uppercase; color:rgba(255,255,255,.45); white-space:nowrap;
 }
+.ix-label b{ color:#FF3D82; font-weight:700; margin-right:6px; }
 
-.cinematic-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 40.5% 65.3%, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.50) 100%),
-              linear-gradient(to bottom, rgba(0, 0, 0, 0.20) 0%, transparent 25%, transparent 70%, rgba(0, 0, 0, 0.70) 100%);
+/* Persona */
+.ix-persona{ width:260px; height:170px; }
+.ix-persona .ix-hifi{ padding:16px; }
+.ix-av{ width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#FF3D82,#8E0C3E);
+  display:flex; align-items:center; justify-content:center; font:700 14px var(--font-display); color:#fff; float:left; margin-right:12px; }
+.ix-persona h6{ font:700 15px/1.2 var(--font-display); margin:3px 0 2px; color:#fff; }
+.ix-persona small{ display:block; font-size:10.5px; color:#A9A3AE; }
+.ix-persona p{ clear:both; padding-top:14px; font-size:11.5px; line-height:1.45; color:#D9D4DD; }
+.ix-tags{ display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.ix-tags span{ font-size:9.5px; font-weight:600; padding:4px 8px; border-radius:20px; background:rgba(238,6,97,.16); color:#FF7AA8; }
+
+/* Sticky notes */
+.ix-notes{ width:250px; height:200px; border-radius:0; }
+.ix-notes .ix-wire, .ix-notes .ix-hifi{ border:0; background:none; box-shadow:none; overflow:visible; }
+.ix-note{ position:absolute; width:116px; height:96px; border-radius:6px; padding:12px;
+  font:italic 600 15px/1.15 'Cormorant Garamond', serif; color:#2A1620; box-shadow:0 18px 30px -14px rgba(0,0,0,.7); }
+.ix-wire .ix-note{ border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.02); box-shadow:none; }
+.ix-wire .ix-note i{ position:static; height:6px; margin:6px 0; }
+
+/* Chart */
+.ix-chart{ width:250px; height:165px; }
+.ix-chart .ix-hifi{ padding:16px; }
+.ix-chart small{ font-size:10px; letter-spacing:1.6px; text-transform:uppercase; color:#A9A3AE; }
+.ix-chart strong{ display:block; font:800 26px/1.1 var(--font-display); color:#fff; margin-top:4px; }
+.ix-chart strong em{ font-style:normal; font-size:13px; color:#4ADE80; margin-left:6px; font-weight:700; }
+.ix-bars{ position:absolute; left:16px; right:16px; bottom:16px; height:62px; display:flex; align-items:flex-end; gap:8px; }
+.ix-bars span{ flex:1; border-radius:4px 4px 2px 2px; background:linear-gradient(180deg,#FF3D82,#8E0C3E); }
+.ix-bars span:nth-child(odd){ opacity:.55; }
+
+/* User flow */
+.ix-flow{ width:320px; height:110px; }
+.ix-flow .ix-hifi{ display:flex; align-items:center; justify-content:space-between; padding:0 16px; }
+.ix-node{ font:600 11px var(--font-body); padding:8px 11px; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#EDE8F0; position:relative; }
+.ix-node.on{ background:linear-gradient(135deg,#EE0661,#A50E47); border-color:transparent; color:#fff; box-shadow:0 8px 24px -8px rgba(238,6,97,.7); }
+.ix-arrow{ flex:1; height:1px; margin:0 4px; background:linear-gradient(90deg,rgba(255,61,130,.2),rgba(255,61,130,.9)); position:relative; }
+.ix-arrow::after{ content:''; position:absolute; right:-1px; top:-3px; border:3.5px solid transparent; border-left:5px solid #FF3D82; }
+
+/* Phone */
+.ix-phone{ width:176px; height:352px; border-radius:30px; }
+.ix-phone .ix-hifi{ background:linear-gradient(180deg,#1A0F16 0%,#0B080C 100%); border:4px solid #2A262D; padding:26px 14px 14px; }
+.ix-phone .ix-notch{ position:absolute; left:50%; top:8px; width:54px; height:14px; border-radius:10px; background:#000; transform:translateX(-50%); }
+.ix-phone h6{ font:600 10px var(--font-body); color:#A9A3AE; letter-spacing:.5px; }
+.ix-phone h5{ font:700 16px/1.2 var(--font-display); color:#fff; margin:2px 0 18px; }
+.ix-sos{ width:104px; height:104px; margin:0 auto 18px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font:800 22px var(--font-display); color:#fff; letter-spacing:1px;
+  background:radial-gradient(circle at 35% 30%,#FF5A96,#D4145A 55%,#8E0C3E);
+  box-shadow:0 0 0 10px rgba(238,6,97,.14), 0 0 0 20px rgba(238,6,97,.07), 0 14px 40px -6px rgba(238,6,97,.8); }
+.ix-chips{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.ix-chips span{ font:600 9.5px var(--font-body); padding:9px 8px; border-radius:10px; background:rgba(255,255,255,.06); color:#E6E0EA; }
+.ix-tabbar{ position:absolute; left:14px; right:14px; bottom:12px; display:flex; justify-content:space-around; }
+.ix-tabbar i{ width:16px; height:16px; border-radius:5px; background:rgba(255,255,255,.18); }
+.ix-tabbar i:first-child{ background:#FF3D82; }
+
+/* Components */
+.ix-comps{ width:236px; height:150px; }
+.ix-comps .ix-hifi{ padding:16px; display:grid; grid-template-columns:1fr auto; gap:12px 10px; align-content:start; }
+.ix-btn{ font:700 11px var(--font-body); color:#fff; padding:10px 14px; border-radius:30px; text-align:center;
+  background:linear-gradient(135deg,#EE0661,#A50E47); box-shadow:0 10px 24px -10px rgba(238,6,97,.8); }
+.ix-toggle{ width:40px; height:22px; border-radius:20px; background:#EE0661; position:relative; align-self:center; }
+.ix-toggle::after{ content:''; position:absolute; right:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; }
+.ix-input{ grid-column:1/-1; font:500 11px var(--font-body); color:#8E8794; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03); }
+.ix-check{ grid-column:1/-1; display:flex; align-items:center; gap:8px; font:500 10.5px var(--font-body); color:#D9D4DD; }
+.ix-check i{ width:15px; height:15px; border-radius:4px; background:#EE0661; position:relative; }
+.ix-check i::after{ content:''; position:absolute; left:5px; top:2px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+
+/* Main browser: a mini version of the real hero (theme-aware so the reveal matches) */
+.ix-main{ width:680px; height:425px; border-radius:14px; }
+.ix-main .ix-hifi{ background:var(--bg); border:1px solid rgba(255,255,255,.12); color:var(--text);
+  box-shadow:0 60px 120px -40px rgba(0,0,0,.95), 0 0 120px -30px rgba(238,6,97,.45); }
+html[data-theme="light"] .ix-main .ix-hifi{ border-color:rgba(255,255,255,.4); }
+.ix-chrome{ height:26px; display:flex; align-items:center; gap:6px; padding:0 12px; border-bottom:1px solid var(--border); background:var(--card); }
+.ix-chrome i{ width:8px; height:8px; border-radius:50%; background:#FF5F57; }
+.ix-chrome i:nth-child(2){ background:#FEBC2E; } .ix-chrome i:nth-child(3){ background:#28C840; }
+.ix-chrome span{ margin-left:14px; flex:0 1 220px; height:14px; border-radius:8px; background:var(--border); font:500 8px/14px var(--font-body); color:var(--text-dim); text-align:center; }
+.ix-mnav{ display:flex; align-items:center; justify-content:space-between; padding:14px 34px 0; font:700 13px var(--font-display); }
+.ix-mnav b{ color:var(--accent-1); }
+.ix-mnav span{ display:flex; gap:16px; font:500 8.5px var(--font-body); color:var(--text-dim); }
+.ix-mhero{ display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:10px; padding:36px 34px 0; }
+.ix-mhero h3{ font:800 32px/1.05 var(--font-display); letter-spacing:-.5px; }
+.ix-mhero h3 em{ font-style:normal; background:linear-gradient(120deg,var(--accent-1),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.ix-mhero h4{ font:500 13px var(--font-display); color:var(--text-dim); margin:12px 0 10px; }
+.ix-mhero p{ font-size:8.5px; line-height:1.55; color:var(--text-dim); max-width:250px; }
+.ix-mbtns{ display:flex; gap:8px; margin-top:16px; }
+.ix-mbtns span{ font:700 8.5px var(--font-body); padding:8px 14px; border-radius:30px; border:1px solid var(--border); }
+.ix-mbtns span:first-child{ background:var(--accent-1); color:#fff; border-color:transparent; }
+html[data-theme="light"] .ix-mbtns span:first-child{ background:var(--ink,#15131A); }
+.ix-mport{ justify-self:center; width:168px; height:168px; border-radius:50%; overflow:hidden; position:relative;
+  background:radial-gradient(circle at 50% 36%, #36081B 0%, #1B040D 55%, #080104 100%);
+  box-shadow:0 0 0 1.5px rgba(238,6,97,.6), 0 0 40px rgba(238,6,97,.35); }
+html[data-theme="light"] .ix-mport{ background:radial-gradient(circle at 50% 32%, #FFFFFF 0%, #F8EBEF 42%, #EDD3DC 100%); box-shadow:0 0 0 4px #fff, 0 18px 40px -18px rgba(120,20,60,.45); }
+.ix-mport img{ position:absolute; left:50%; top:4%; width:96%; transform:translateX(-50%); }
+
+/* Ambient glow behind the main panel */
+.ix-halo{ position:absolute; left:50%; top:50%; width:900px; height:600px; transform:translate(-50%,-50%) translateZ(-200px);
+  background:radial-gradient(closest-side, rgba(238,6,97,.32), rgba(238,6,97,.08) 55%, transparent 75%); opacity:0; filter:blur(10px); }
+
+/* Typography layers */
+.ix-title{
+  position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:0 6vw; pointer-events:none;
 }
+.ix-kicker{ font:600 clamp(10px,.9vw,12px)/1 var(--font-body); letter-spacing:4px; text-transform:uppercase; color:rgba(255,255,255,.6);
+  display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+.ix-kicker::before,.ix-kicker::after{ content:''; width:38px; height:1px; background:linear-gradient(90deg,transparent,#FF3D82); }
+.ix-kicker::after{ transform:scaleX(-1); }
+.ix-headline{ font:800 clamp(2.6rem,7.4vw,7.2rem)/.98 var(--font-display); letter-spacing:-.03em; color:#F7F5F8; }
+.ix-headline em{ font:italic 500 1.08em/1 'Cormorant Garamond', serif; letter-spacing:-.01em;
+  background:linear-gradient(110deg,#FF7AA8 0%,#EE0661 45%,#B3104D 100%); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.06em; }
+.ix-line{ display:block; overflow:hidden; padding-bottom:.08em; }
+.ix-line > span{ display:inline-block; transform:translateY(110%); animation:ixRise 1.3s var(--ease) forwards; }
+.ix-line:nth-child(2) > span{ animation-delay:.14s; }
+@keyframes ixRise{ to{ transform:translateY(0); } }
+.ix-sub{ margin-top:28px; font:400 clamp(.9rem,1.15vw,1.05rem)/1.6 var(--font-body); color:rgba(255,255,255,.62); max-width:520px;
+  opacity:0; animation:ixFade 1.2s .6s ease forwards; }
+@keyframes ixFade{ to{ opacity:1; } }
+.ix-kicker{ opacity:0; animation:ixFade 1.2s .2s ease forwards; }
 
-.cinematic-bloom {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle at 40.5% 65.3%, rgba(222, 5, 91, 0.25) 0%, rgba(255, 61, 130, 0.10) 30%, transparent 62%);
-  transition: opacity .15s ease-out;
+.ix-chapter{
+  position:absolute; left:clamp(22px,6vw,96px); bottom:clamp(90px,15vh,150px); z-index:6; pointer-events:none;
+  opacity:0; max-width:min(520px,80vw);
 }
+.ix-chapter::before{ content:''; position:absolute; left:-12vw; right:-10vw; top:-40%; bottom:-40%; z-index:-1;
+  background:radial-gradient(ellipse at 30% 55%, rgba(5,4,7,.78), rgba(5,4,7,.45) 45%, transparent 72%); }
+.ix-chapter .ix-num{ font:600 12px var(--font-body); letter-spacing:3px; color:#FF3D82; display:flex; align-items:center; gap:12px; }
+.ix-chapter .ix-num::after{ content:''; width:46px; height:1px; background:rgba(255,61,130,.6); }
+.ix-chapter h2{ font:800 clamp(3rem,8.6vw,8.4rem)/.92 var(--font-display); letter-spacing:-.04em; margin:10px 0 14px;
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.55);
+  background:linear-gradient(90deg,#fff 0%,#fff var(--fill,0%),transparent var(--fill,0%)); -webkit-background-clip:text; background-clip:text; }
+.ix-chapter p{ font:400 clamp(.9rem,1.1vw,1.05rem)/1.55 var(--font-body); color:rgba(255,255,255,.68); }
+.ix-chapter p em{ font:italic 600 1.18em 'Cormorant Garamond', serif; color:#FF7AA8; }
 
-@media(max-width: 768px) {
-  .cinematic-bloom {
-    background: radial-gradient(circle at 40.5% 65.3%, rgba(222, 5, 91, 0.28) 0%, rgba(255, 61, 130, 0.12) 32%, transparent 65%);
-  }
-}
+/* HUD: corner marks, brand, chapter progress, counter */
+.ix-hud{ position:absolute; inset:0; z-index:7; pointer-events:none; }
+.ix-corner{ position:absolute; width:18px; height:18px; border-color:rgba(255,255,255,.35); border-style:solid; border-width:0; }
+.ix-corner.tl{ top:22px; left:22px; border-top-width:1px; border-left-width:1px; }
+.ix-corner.tr{ top:22px; right:22px; border-top-width:1px; border-right-width:1px; }
+.ix-corner.bl{ bottom:22px; left:22px; border-bottom-width:1px; border-left-width:1px; }
+.ix-corner.br{ bottom:22px; right:22px; border-bottom-width:1px; border-right-width:1px; }
+.ix-brand{ position:absolute; top:36px; left:48px; font:700 1.25rem var(--font-display); letter-spacing:.5px; }
+.ix-brand b{ color:#EE0661; }
+.ix-brand small{ display:block; font:500 9.5px var(--font-body); letter-spacing:2.6px; text-transform:uppercase; color:rgba(255,255,255,.5); margin-top:5px; }
+.ix-steps{ position:absolute; left:50%; bottom:clamp(30px,5vh,46px); transform:translateX(-50%); display:flex; gap:clamp(10px,2.4vw,34px); opacity:0; }
+.ix-step{ font:600 10px var(--font-body); letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.38); display:flex; flex-direction:column; gap:9px; width:clamp(58px,9vw,120px); transition:color .4s ease; }
+.ix-step i{ display:block; height:2px; border-radius:2px; background:rgba(255,255,255,.14); overflow:hidden; position:relative; }
+.ix-step i::after{ content:''; position:absolute; inset:0; background:#EE0661; transform-origin:left; transform:scaleX(var(--f,0)); }
+.ix-step.on{ color:#fff; }
+.ix-count{ position:absolute; right:48px; bottom:clamp(30px,5vh,46px); font:600 11px var(--font-body); letter-spacing:2px; color:rgba(255,255,255,.5); font-variant-numeric:tabular-nums; }
+.ix-count b{ color:#fff; }
+.cinematic-fade-overlay{ position:absolute; inset:0; pointer-events:none; background:var(--bg); opacity:0; z-index:8; }
 
-.cinematic-fade-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--bg);
-  opacity: 0;
-  will-change: opacity;
-  z-index: 5;
+@media (max-width:768px){
+  .ix-brand{ top:26px; left:28px; font-size:1.05rem; }
+  .ix-brand small{ display:none; }
+  .ix-count{ display:none; }
+  .ix-step{ font-size:8.5px; letter-spacing:1.2px; }
+  .ix-chapter{ bottom:96px; }
+  .ix-corner{ display:none; }
+  .ix-kicker{ letter-spacing:2.6px; gap:10px; }
+  .ix-kicker::before,.ix-kicker::after{ width:18px; }
 }
 
 .sr-only {
@@ -1441,37 +1478,203 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 </header>
 
 <!-- ============================================================
-     CINEMATIC INTRO — SCROLL-CONTROLLED ZOOM (COZY CAFÉ SCENE)
+     CINEMATIC INTRO — "FROM IDEA TO EXPERIENCE" (scroll-driven 3D journey)
      ============================================================ -->
 <div id="cinematic-track" class="cinematic-track">
-  <div id="cinematic-stage" class="cinematic-stage">
-    <div id="cinematic-video-frame" class="cinematic-video-frame">
-      <video id="cinematic-video" class="cinematic-video" autoplay muted loop playsinline preload="auto">
-        <source src="Woman_typing_on_laptop_7aeaa987_1080p.mp4" type="video/mp4">
-      </video>
-      <div id="cinematic-laptop-wrapper" class="cinematic-laptop-wrapper">
-        <!-- Subtle Red & Warm Amber Ambient Lighting Overlay -->
-        <div class="cafe-lighting-overlay" aria-hidden="true">
-          <!-- Continuous uniform red-pink outer glow across all 7 letters of BARISTA sign -->
-          <div class="barista-sign-glow"></div>
+  <div id="cinematic-stage" class="cinematic-stage" aria-label="Intro: from idea to experience">
+    <canvas id="ixCanvas" class="ix-canvas" aria-hidden="true"></canvas>
+    <div class="ix-aurora" id="ixAurora" aria-hidden="true"></div>
+
+    <div class="ix-world" aria-hidden="true">
+      <div class="ix-camera" id="ixCamera">
+        <div class="ix-halo" id="ixHalo"></div>
+
+        <!-- Research: persona -->
+        <div class="ix-panel ix-persona" data-ix="persona">
+          <span class="ix-label"><b>01</b>Persona</span>
+          <div class="ix-layer ix-wire">
+            <i class="c" style="left:16px;top:16px;width:44px;height:44px"></i>
+            <i style="left:72px;top:20px;width:110px;height:10px"></i>
+            <i style="left:72px;top:38px;width:72px;height:7px"></i>
+            <i style="left:16px;top:78px;width:220px;height:7px"></i>
+            <i style="left:16px;top:92px;width:180px;height:7px"></i>
+            <i class="o" style="left:16px;top:122px;width:62px;height:20px;border-radius:20px"></i>
+            <i class="o" style="left:86px;top:122px;width:48px;height:20px;border-radius:20px"></i>
+            <i class="o" style="left:142px;top:122px;width:72px;height:20px;border-radius:20px"></i>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <div class="ix-av">NP</div>
+            <h6>Nethmi Perera</h6>
+            <small>24 · Night-shift commuter</small>
+            <p>"I want to feel safe getting home, without fumbling through menus."</p>
+            <div class="ix-tags"><span>Mobile-first</span><span>Safety</span><span>One-tap</span></div>
+          </div>
         </div>
-        <!-- Static foreground layer keeping woman, hands, body, laptop & coffee cup 100% stable while raindrops & street traffic animate behind -->
-        <img src="cafe-foreground.png" class="cafe-foreground-layer" alt="" aria-hidden="true">
-        <!-- Precision-clipped active portfolio display mapped to physical laptop screen boundaries -->
-        <div class="cinematic-laptop-screen-viewport">
-          <div class="cinematic-laptop-screen">
-            <img src="portfolio-laptop-screen.png" alt="Dulmini Abeyweera Portfolio" class="laptop-screen-content">
-            <div class="screen-glare"></div>
+
+        <!-- Research: affinity notes -->
+        <div class="ix-panel ix-notes" data-ix="notes">
+          <span class="ix-label"><b>01</b>Insights</span>
+          <div class="ix-layer ix-wire">
+            <div class="ix-note" style="left:0;top:8px;transform:rotate(-5deg)"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i></div>
+            <div class="ix-note" style="left:128px;top:0;transform:rotate(4deg)"><i style="width:70%"></i><i style="width:85%"></i></div>
+            <div class="ix-note" style="left:62px;top:96px;transform:rotate(-2deg)"><i style="width:75%"></i><i style="width:55%"></i><i style="width:65%"></i></div>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <div class="ix-note" style="left:0;top:8px;transform:rotate(-5deg);background:#FFE38A">"Too many steps to call for help"</div>
+            <div class="ix-note" style="left:128px;top:0;transform:rotate(4deg);background:#FFB8CD">Needs to work one-handed</div>
+            <div class="ix-note" style="left:62px;top:96px;transform:rotate(-2deg);background:#BFE6FF">Trust comes from clear feedback</div>
+          </div>
+        </div>
+
+        <!-- Research: data -->
+        <div class="ix-panel ix-chart" data-ix="chart">
+          <span class="ix-label"><b>01</b>Usability test</span>
+          <div class="ix-layer ix-wire">
+            <i style="left:16px;top:16px;width:90px;height:7px"></i>
+            <i style="left:16px;top:32px;width:60px;height:16px"></i>
+            <i class="o" style="left:16px;bottom:16px;width:28px;height:30px"></i>
+            <i class="o" style="left:52px;bottom:16px;width:28px;height:44px"></i>
+            <i class="o" style="left:88px;bottom:16px;width:28px;height:24px"></i>
+            <i class="o" style="left:124px;bottom:16px;width:28px;height:52px"></i>
+            <i class="o" style="left:160px;bottom:16px;width:28px;height:38px"></i>
+            <i class="o" style="left:196px;bottom:16px;width:28px;height:60px"></i>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <small>Task success</small>
+            <strong>92%<em>+38%</em></strong>
+            <div class="ix-bars"><span style="height:40%"></span><span style="height:58%"></span><span style="height:46%"></span><span style="height:72%"></span><span style="height:64%"></span><span style="height:96%"></span></div>
+          </div>
+        </div>
+
+        <!-- Structure: user flow -->
+        <div class="ix-panel ix-flow" data-ix="flow">
+          <span class="ix-label"><b>02</b>User flow</span>
+          <div class="ix-layer ix-wire">
+            <i class="o" style="left:14px;top:40px;width:50px;height:30px;border-radius:8px"></i>
+            <i style="left:68px;top:55px;width:22px;height:1px"></i>
+            <i class="o" style="left:94px;top:40px;width:56px;height:30px;border-radius:8px"></i>
+            <i style="left:154px;top:55px;width:22px;height:1px"></i>
+            <i class="o" style="left:180px;top:40px;width:54px;height:30px;border-radius:8px"></i>
+            <i style="left:238px;top:55px;width:20px;height:1px"></i>
+            <i class="o" style="left:262px;top:40px;width:44px;height:30px;border-radius:8px"></i>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <span class="ix-node">Home</span><span class="ix-arrow"></span>
+            <span class="ix-node">Alert</span><span class="ix-arrow"></span>
+            <span class="ix-node">Share</span><span class="ix-arrow"></span>
+            <span class="ix-node on">Safe</span>
+          </div>
+        </div>
+
+        <!-- Craft: components -->
+        <div class="ix-panel ix-comps" data-ix="comps">
+          <span class="ix-label"><b>03</b>Components</span>
+          <div class="ix-layer ix-wire">
+            <i class="o" style="left:16px;top:16px;width:150px;height:34px;border-radius:30px"></i>
+            <i class="o" style="left:178px;top:22px;width:40px;height:22px;border-radius:20px"></i>
+            <i class="o" style="left:16px;top:62px;width:202px;height:34px;border-radius:10px"></i>
+            <i class="o" style="left:16px;top:110px;width:15px;height:15px"></i>
+            <i style="left:40px;top:114px;width:110px;height:7px"></i>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <span class="ix-btn">Get started</span><span class="ix-toggle"></span>
+            <span class="ix-input">Search places…</span>
+            <span class="ix-check"><i></i>Share my live location</span>
+          </div>
+        </div>
+
+        <!-- Craft: phone -->
+        <div class="ix-panel ix-phone" data-ix="phone">
+          <span class="ix-label"><b>03</b>Mobile UI</span>
+          <div class="ix-layer ix-wire">
+            <i style="left:50%;top:8px;width:54px;height:12px;transform:translateX(-50%);border-radius:10px"></i>
+            <i style="left:16px;top:34px;width:60px;height:7px"></i>
+            <i style="left:16px;top:48px;width:110px;height:12px"></i>
+            <i class="o c" style="left:50%;top:84px;width:104px;height:104px;transform:translateX(-50%)"></i>
+            <i class="o" style="left:16px;top:212px;width:66px;height:30px;border-radius:10px"></i>
+            <i class="o" style="left:92px;top:212px;width:66px;height:30px;border-radius:10px"></i>
+            <i class="o" style="left:16px;top:250px;width:66px;height:30px;border-radius:10px"></i>
+            <i class="o" style="left:92px;top:250px;width:66px;height:30px;border-radius:10px"></i>
+            <i style="left:16px;bottom:14px;width:142px;height:14px"></i>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <span class="ix-notch"></span>
+            <h6>Good evening</h6>
+            <h5>You're protected</h5>
+            <div class="ix-sos">SOS</div>
+            <div class="ix-chips"><span>Fake call</span><span>Share route</span><span>Safe spots</span><span>Contacts</span></div>
+            <div class="ix-tabbar"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <!-- Experience: the portfolio itself -->
+        <div class="ix-panel ix-main" data-ix="main">
+          <span class="ix-label"><b>04</b>The experience</span>
+          <div class="ix-layer ix-wire">
+            <i style="left:0;top:0;right:0;width:auto;height:26px;border-radius:0;background:rgba(255,255,255,.06)"></i>
+            <i style="left:34px;top:44px;width:70px;height:12px"></i>
+            <i style="left:400px;top:46px;width:240px;height:8px"></i>
+            <i style="left:34px;top:110px;width:300px;height:30px"></i>
+            <i style="left:34px;top:150px;width:240px;height:30px"></i>
+            <i style="left:34px;top:198px;width:150px;height:12px"></i>
+            <i style="left:34px;top:226px;width:260px;height:7px"></i>
+            <i style="left:34px;top:240px;width:230px;height:7px"></i>
+            <i class="o" style="left:34px;top:270px;width:90px;height:28px;border-radius:30px"></i>
+            <i class="o" style="left:132px;top:270px;width:90px;height:28px;border-radius:30px"></i>
+            <i class="o c" style="left:428px;top:96px;width:168px;height:168px"><span class="ix-x"></span></i>
+          </div>
+          <div class="ix-layer ix-hifi">
+            <div class="ix-chrome"><i></i><i></i><i></i><span>dulmini.design</span></div>
+            <div class="ix-mnav">Dulmini<b>.</b><span><em>Home</em><em>About</em><em>Work</em><em>Contact</em></span></div>
+            <div class="ix-mhero">
+              <div>
+                <h3>Hi, I'm <em>Dulmini Abeyweera</em></h3>
+                <h4>I'm a UX Designer</h4>
+                <p>I design intuitive digital products that balance beauty and usability.</p>
+                <div class="ix-mbtns"><span>Download CV</span><span>Contact Me</span></div>
+              </div>
+              <div class="ix-mport"><img src="profile-portrait.png" alt=""></div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="cinematic-overlay"></div>
-      <div class="cinematic-bloom" id="cinematicBloom"></div>
+    </div>
+
+    <div class="ix-vignette" aria-hidden="true"></div>
+    <div class="ix-grain" aria-hidden="true"></div>
+
+    <!-- Title -->
+    <div class="ix-title" id="ixTitle">
+      <p class="ix-kicker">Dulmini Abeyweera · UX Designer</p>
+      <h1 class="ix-headline">
+        <span class="ix-line"><span>Shaping ideas</span></span>
+        <span class="ix-line"><span>into <em>experiences</em></span></span>
+      </h1>
+      <p class="ix-sub">A journey through how I design, from the first question to the final pixel.</p>
+    </div>
+
+    <!-- Chapters -->
+    <div class="ix-chapter" data-ch="0"><span class="ix-num">01 / 04</span><h2>Research</h2><p>It starts with people: <em>listening</em> before designing.</p></div>
+    <div class="ix-chapter" data-ch="1"><span class="ix-num">02 / 04</span><h2>Structure</h2><p>Flows, wireframes and information architecture that make <em>sense</em>.</p></div>
+    <div class="ix-chapter" data-ch="2"><span class="ix-num">03 / 04</span><h2>Craft</h2><p>Interfaces refined with care, down to the <em>last pixel</em>.</p></div>
+    <div class="ix-chapter" data-ch="3"><span class="ix-num">04 / 04</span><h2>Experience</h2><p>Products people <em>enjoy</em> using.</p></div>
+
+    <!-- HUD -->
+    <div class="ix-hud" aria-hidden="true">
+      <span class="ix-corner tl"></span><span class="ix-corner tr"></span><span class="ix-corner bl"></span><span class="ix-corner br"></span>
+      <div class="ix-brand">Dulmini<b>.</b><small>Portfolio · 2026</small></div>
+      <div class="ix-steps" id="ixSteps">
+        <span class="ix-step">Research<i></i></span>
+        <span class="ix-step">Structure<i></i></span>
+        <span class="ix-step">Craft<i></i></span>
+        <span class="ix-step">Experience<i></i></span>
+      </div>
+      <div class="ix-count" id="ixCount"><b>000</b> / 100</div>
     </div>
 
     <div class="cinematic-fade-overlay" id="cinematicFadeOverlay"></div>
 
-    <!-- Sound ON / OFF Toggle -->
+    <!-- Sound ON / OFF Toggle (ambient soundtrack generated with Web Audio) -->
     <button type="button" class="cinematic-sound-toggle is-muted" id="cinematicSoundToggle" aria-label="Turn sound on" title="Toggle intro sound">
       <span class="sound-wave-icon" aria-hidden="true">
         <svg class="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2254,374 +2457,341 @@ for (let i = 0; i < 26; i++){
 }
 
 /* =========================================================================
-   CINEMATIC INTRO — SCROLL-CONTROLLED ZOOM CONTROLLER (COZY CAFÉ SCENE)
+   CINEMATIC INTRO — "FROM IDEA TO EXPERIENCE" CONTROLLER
+   Scroll progress p (0..1) across the track drives everything:
+     0.00–0.13  title            0.14–0.35  01 Research (artefacts fly in, wireframes)
+     0.36–0.55  02 Structure     0.56–0.75  03 Craft (wireframes become hi-fi)
+     0.76–1.00  04 Experience: satellites fly past, the camera dives into the
+                portfolio screen, and the stage dissolves into the real hero.
    ========================================================================= */
 (function(){
   const track = document.getElementById('cinematic-track');
   const stage = document.getElementById('cinematic-stage');
-  const frame = document.getElementById('cinematic-video-frame');
-  const video = document.getElementById('cinematic-video');
+  if (!track || !stage) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const h = document.getElementById('header'); if (h) h.classList.remove('intro-hidden');
+    return;
+  }
+  const header = document.getElementById('header');
+  const camera = document.getElementById('ixCamera');
+  const halo = document.getElementById('ixHalo');
+  const aurora = document.getElementById('ixAurora');
+  const title = document.getElementById('ixTitle');
   const prompt = document.getElementById('cinematicPrompt');
+  const fadeOverlay = document.getElementById('cinematicFadeOverlay');
   const soundToggle = document.getElementById('cinematicSoundToggle');
   const soundStateText = soundToggle ? soundToggle.querySelector('.sound-toggle-state') : null;
-  const fadeOverlay = document.getElementById('cinematicFadeOverlay');
-  const bloom = document.getElementById('cinematicBloom');
-  const header = document.getElementById('header');
-  const laptopWrapper = document.getElementById('cinematic-laptop-wrapper');
+  const steps = [...document.querySelectorAll('#ixSteps .ix-step')];
+  const stepsWrap = document.getElementById('ixSteps');
+  const count = document.getElementById('ixCount');
+  const chapters = [...stage.querySelectorAll('.ix-chapter')];
+  const canvas = document.getElementById('ixCanvas');
+  const ctx2d = canvas.getContext('2d');
 
-  if (!track || !stage || !frame || !video) return;
+  // ---------- helpers ----------
+  const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (p, a, b) => clamp((p - a) / (b - a));                 // 0..1 within [a,b]
+  const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeIn = t => t * t * t;
+  const win = (p, a, b, f=.03) => Math.min(seg(p, a - f, a), 1 - seg(p, b, b + f)); // fade in/out window
 
-  let userAudioEnabled = false;
-
-  function updateSoundUI(isPlaying) {
-    if (!soundToggle) return;
-    if (isPlaying) {
-      soundToggle.classList.add('is-playing');
-      soundToggle.classList.remove('is-muted');
-      soundToggle.setAttribute('aria-label', 'Turn sound off');
-      soundToggle.setAttribute('title', 'Sound: On');
-      if (soundStateText) soundStateText.textContent = 'ON';
-    } else {
-      soundToggle.classList.remove('is-playing');
-      soundToggle.classList.add('is-muted');
-      soundToggle.setAttribute('aria-label', 'Turn sound on');
-      soundToggle.setAttribute('title', 'Sound: Off');
-      if (soundStateText) soundStateText.textContent = 'OFF';
-    }
-  }
-
-  function toggleSound(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    if (video.muted) {
-      video.muted = false;
-      video.volume = 1;
-      userAudioEnabled = true;
-      video.play().then(() => {
-        updateSoundUI(true);
-      }).catch(() => {
-        updateSoundUI(false);
-      });
-    } else {
-      video.muted = true;
-      userAudioEnabled = false;
-      updateSoundUI(false);
-    }
-  }
-
-  if (soundToggle) {
-    soundToggle.addEventListener('click', toggleSound);
-    soundToggle.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        toggleSound(e);
-      }
-    });
-  }
-
-  const laptopViewport = document.querySelector('.cinematic-laptop-screen-viewport');
-  const laptopScreen = document.querySelector('.cinematic-laptop-screen');
-
-  // Normalized 4-corner quad of physical laptop display area (0..1 relative to 16:9 container):
-  // TL: (616, 594), TR: (884, 566), BR: (948, 820), BL: (665, 840) in 1920x1080
-  const LAPTOP_SCREEN_NORM = [
-    [616 / 1920, 594 / 1080], // Top-Left
-    [884 / 1920, 566 / 1080], // Top-Right
-    [948 / 1920, 820 / 1080], // Bottom-Right
-    [665 / 1920, 840 / 1080]  // Bottom-Left
-  ];
-
-  // Normalized center coordinates of the laptop screen for zoom alignment:
-  const LAPTOP_CENTER_NORM = {
-    x: 778 / 1920, // 0.4052
-    y: 705 / 1080  // 0.6528
+  // ---------- 3D panel choreography (design space ~1280x800, origin at centre) ----------
+  // s = scattered (Research), a = aligned composition (Structure/Craft)
+  const PANELS = {
+    persona: { s:[-430,-170,-200,  8, 25,-4], a:[-470,-185,  60, 0, 16, 0], in:.14 },
+    notes:   { s:[ 410,-190,-360, 10,-28, 6], a:[ 470,-215, -40, 0,-16, 0], in:.16 },
+    chart:   { s:[-390, 190,-150,-10, 22, 3], a:[-480, 175, -20, 0, 16, 0], in:.18 },
+    flow:    { s:[ 360, 210,-120, -8,-20,-3], a:[   0, 300,  80,-14, 0, 0], in:.20 },
+    comps:   { s:[ -70,-250,-820, 14, 10,-6], a:[   0,-305, -60, 12, 0, 0], in:.22 },
+    phone:   { s:[  90,  10,-620,  4,-12, 8], a:[ 440, 115, 140, 0,-20, 0], in:.24 },
   };
-
-  // Exact 8-DOF Projective Homography Solver for 3D perspective mapping:
-  function solveHomography(srcW, srcH, quad) {
-    const [p0, p1, p2, p3] = quad;
-    const x0 = p0[0], y0 = p0[1];
-    const x1 = p1[0], y1 = p1[1];
-    const x2 = p2[0], y2 = p2[1];
-    const x3 = p3[0], y3 = p3[1];
-
-    const dx1 = x1 - x2;
-    const dx2 = x3 - x2;
-    const sx = x0 - x1 + x2 - x3;
-    const dy1 = y1 - y2;
-    const dy2 = y3 - y2;
-    const sy = y0 - y1 + y2 - y3;
-
-    const det = dx1 * dy2 - dx2 * dy1;
-    const g = (sx * dy2 - sy * dx2) / det;
-    const h = (dx1 * sy - dy1 * sx) / det;
-
-    const a = x1 - x0 + g * x1;
-    const b = x3 - x0 + h * x3;
-    const c = x0;
-    const d = y1 - y0 + g * y1;
-    const e = y3 - y0 + h * y3;
-    const f = y0;
-
-    return [
-      a / srcW, d / srcW, 0, g / srcW,
-      b / srcH, e / srcH, 0, h / srcH,
-      0,        0,        1, 0,
-      c,        f,        0, 1
-    ];
-  }
-
-  // Dynamically calculate and apply perspective transformation and clipping
-  function updateScreenMapping(W, H) {
-    if (!laptopScreen || W <= 0 || H <= 0) return;
-    const quad = LAPTOP_SCREEN_NORM.map(p => [p[0] * W, p[1] * H]);
-    const mat = solveHomography(1440, 960, quad);
-    laptopScreen.style.transform = `matrix3d(${mat.map(v => v.toFixed(8)).join(',')})`;
-
-    if (laptopViewport) {
-      const clip = `polygon(${LAPTOP_SCREEN_NORM.map(p => `${(p[0] * 100).toFixed(4)}% ${(p[1] * 100).toFixed(4)}%`).join(', ')})`;
-      laptopViewport.style.clipPath = clip;
-      laptopViewport.style.webkitClipPath = clip;
-    }
-  }
-
-  let currentLayout = null;
-
-  function layoutLaptopWrapper() {
-    if (!laptopWrapper) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const videoAspect = 1920 / 1080;
-    const screenAspect = vw / vh;
-
-    let renderedW, renderedH, offsetX, offsetY, posX = 50, posY = 50;
-
-    if (screenAspect >= videoAspect) {
-      renderedW = vw;
-      renderedH = vw / videoAspect;
-      offsetX = 0;
-      offsetY = (vh - renderedH) * 0.5;
-      posX = 50;
-      posY = 50;
-    } else {
-      renderedH = vh;
-      renderedW = vh * videoAspect;
-      offsetY = 0;
-
-      // On narrow or portrait screens (e.g. tablet, mobile, 16:10 laptop),
-      // adapt focal positioning so the woman and laptop remain properly framed
-      // and the laptop screen is never cropped off the left side of the screen:
-      let focalX = 0.44;
-      if (screenAspect < 0.8) {
-        focalX = 0.40; // Mobile portrait
-      } else if (screenAspect < 1.2) {
-        focalX = 0.45; // Tablet portrait
-      } else {
-        focalX = 0.50; // Laptop (16:10)
-      }
-
-      let desiredOffsetX = (vw * 0.5) - (renderedW * focalX);
-
-      // Safeguard: Ensure left edge of laptop (norm x = 0.276) maintains safe screen padding:
-      const minLeftScreen = 14;
-      const maxOffsetForLeft = minLeftScreen - (0.276 * renderedW);
-      if (desiredOffsetX < maxOffsetForLeft) {
-        desiredOffsetX = maxOffsetForLeft;
-      }
-
-      // Safeguard: Ensure video does not undershoot right viewport edge:
-      const minOffsetX = vw - renderedW;
-      desiredOffsetX = Math.max(minOffsetX, Math.min(0, desiredOffsetX));
-
-      offsetX = desiredOffsetX;
-
-      if (vw !== renderedW) {
-        posX = (offsetX / (vw - renderedW)) * 100;
-      }
-    }
-
-    currentLayout = { renderedW, renderedH, offsetX, offsetY, posX, posY, vw, vh };
-
-    // Synchronize video background focal alignment
-    video.style.objectPosition = `${posX.toFixed(2)}% ${posY.toFixed(2)}%`;
-
-    // Size and position laptop wrapper to 1:1 match rendered video container
-    laptopWrapper.style.width = `${renderedW.toFixed(2)}px`;
-    laptopWrapper.style.height = `${renderedH.toFixed(2)}px`;
-    laptopWrapper.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0)`;
-
-    // Recalculate precision homography perspective for new dimensions
-    updateScreenMapping(renderedW, renderedH);
-  }
-
-  // Observe rendered dimensions of laptop wrapper
-  if (window.ResizeObserver && laptopWrapper) {
-    const ro = new ResizeObserver(entries => {
-      for (const entry of entries) {
-        const cr = entry.contentRect;
-        if (cr.width > 0 && cr.height > 0) {
-          updateScreenMapping(cr.width, cr.height);
-        }
-      }
-    });
-    ro.observe(laptopWrapper);
-  }
-
-  // Autoplay safeguard for strict browser policies
-  const playVideo = () => {
-    video.play().catch(() => {});
-  };
-  playVideo();
-  ['click', 'touchstart', 'scroll', 'keydown'].forEach(evt => {
-    window.addEventListener(evt, playVideo, { once: true, passive: true });
-  });
-
-  // Calculate laptop screen origin based on viewport & video aspect
-  function getLaptopOrigin() {
-    if (!currentLayout) layoutLaptopWrapper();
-    const { renderedW, renderedH, offsetX, offsetY, vw, vh } = currentLayout;
-    const isMobile = vw <= 768;
-
-    const laptopX = offsetX + LAPTOP_CENTER_NORM.x * renderedW;
-    const laptopY = offsetY + LAPTOP_CENTER_NORM.y * renderedH;
-
-    return {
-      x0: Math.max(0.10, Math.min(0.90, laptopX / vw)),
-      y0: Math.max(0.15, Math.min(0.85, laptopY / vh)),
-      maxScale: isMobile ? 5.6 : 6.2
+  const panelEls = {};
+  stage.querySelectorAll('.ix-panel').forEach(el => {
+    panelEls[el.dataset.ix] = {
+      el, wire: el.querySelector('.ix-wire'), hifi: el.querySelector('.ix-hifi'),
+      w: el.offsetWidth, h: el.offsetHeight
     };
+  });
+  const order = Object.keys(PANELS);
+
+  let mouseX = 0, mouseY = 0, mx = 0, my = 0;
+  window.addEventListener('pointermove', e => {
+    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive:true });
+
+  function viewScale(){
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = clamp(Math.min(vw / 1320, vh / 860), .42, 1.15);
+    const spread = clamp(vw / (1320 * s), .55, 1);   // pull satellites inwards on narrow screens
+    return { s, spread, vw, vh };
   }
 
-  let targetP = 0;
-  let currentP = 0;
-  let isTicking = false;
-
-  function updateTarget() {
-    const maxScroll = track.offsetHeight - window.innerHeight;
-    if (maxScroll <= 0) {
-      targetP = 1;
-    } else {
-      targetP = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    }
-    if (!isTicking) {
-      isTicking = true;
-      requestAnimationFrame(tick);
-    }
+  function placePanel(id, x, y, z, rx, ry, rz, sc, op){
+    const P = panelEls[id]; if (!P) return;
+    P.el.style.transform =
+      `translate3d(${(x - P.w/2).toFixed(1)}px, ${(y - P.h/2).toFixed(1)}px, ${z.toFixed(1)}px) ` +
+      `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    P.el.style.opacity = op.toFixed(3);
+  }
+  function setHifi(id, h){
+    const P = panelEls[id]; if (!P) return;
+    P.wire.style.opacity = (1 - h).toFixed(3);
+    P.hifi.style.opacity = h.toFixed(3);
   }
 
-  function tick() {
-    const diff = targetP - currentP;
-    if (Math.abs(diff) < 0.0006) {
-      currentP = targetP;
-    } else {
-      currentP += diff * 0.14;
-    }
+  function render(p, t){
+    const { s, spread, vw, vh } = viewScale();
+    mx += (mouseX - mx) * .05; my += (mouseY - my) * .05;
+    const dive = seg(p, .78, .97);
+    const calm = 1 - easeInOut(seg(p, .76, .86));            // camera drift and parallax settle before the dive
 
-    render(currentP);
+    // Camera: slow push-in, gentle drift, mouse parallax
+    const push = lerp(0, 140, easeInOut(seg(p, .14, .76)));
+    const camRY = (Math.sin(t * .00022) * 4 + mx * 5) * calm;
+    const camRX = (Math.cos(t * .00018) * 2 - my * 3.5) * calm + lerp(6, 0, seg(p, .14, .5)) * calm;
+    camera.style.transform = `scale(${s.toFixed(4)}) translateZ(${push.toFixed(1)}px) rotateX(${camRX.toFixed(2)}deg) rotateY(${camRY.toFixed(2)}deg)`;
 
-    if (currentP !== targetP) {
-      requestAnimationFrame(tick);
-    } else {
-      isTicking = false;
-    }
-  }
+    // Satellites
+    const toAlign = easeInOut(seg(p, .36, .53));
+    const exit = easeIn(seg(p, .76, .9));
+    order.forEach((id, i) => {
+      const c = PANELS[id];
+      const appear = easeOut(seg(p, c.in, c.in + .12));
+      const fl = Math.sin(t * .0011 + i * 1.7);                // idle float
+      const S = c.s, A = c.a;
+      let x = lerp(S[0], A[0], toAlign) * spread;
+      let y = lerp(S[1], A[1], toAlign);
+      let z = lerp(S[2], A[2], toAlign);
+      let rx = lerp(S[3], A[3], toAlign) + fl * 1.6;
+      let ry = lerp(S[4], A[4], toAlign) + fl * 2.2;
+      let rz = lerp(S[5], A[5], toAlign);
+      y += fl * 9 * (1 - exit);
+      // fly in from deep space
+      x = lerp(x * .25, x, appear); y = lerp(y * .25, y, appear); z = lerp(-2600, z, appear);
+      rz = lerp(rz + (i % 2 ? 40 : -40), rz, appear);
+      // fly out past the camera
+      x = lerp(x, x * 2.6, exit); y = lerp(y, y * 2.6, exit); z = lerp(z, z + 1100, exit);
+      const op = appear * (1 - seg(p, .8, .9));
+      placePanel(id, x, y, z, rx, ry, rz, 1, op);
+      setHifi(id, easeInOut(seg(p, .56 + i * .018, .66 + i * .018)));
+    });
 
-  function render(p) {
-    const origin = getLaptopOrigin();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // Main screen: arrives during Structure, becomes hi-fi in Craft, then the camera dives in
+    const mAppear = easeOut(seg(p, .34, .5));
+    const flM = Math.sin(t * .0009) * (1 - dive);
+    let mz = lerp(-1500, 0, mAppear);
+    let mrx = lerp(14, 5, mAppear) * (1 - easeInOut(seg(p, .76, .86))) + flM * .8;
+    let mry = lerp(-18, -7, mAppear) * (1 - easeInOut(seg(p, .76, .86))) + flM * 1.2;
+    // scale needed for the 680x425 screen to fill the viewport (undoing camera scale and push)
+    const persp = 1400, pushNow = push;
+    const depthGain = persp / (persp - pushNow);
+    const fill = Math.max(vw / (680 * s * depthGain), vh / (425 * s * depthGain)) * 1.02;
+    const msc = lerp(1, fill, easeInOut(dive));
+    placePanel('main', 0, flM * 6, mz, mrx, mry, 0, msc, mAppear);
+    setHifi('main', easeInOut(seg(p, .58, .7)));
+    if (halo) halo.style.opacity = (seg(p, .5, .7) * (1 - dive)).toFixed(3);
+    if (aurora) aurora.style.opacity = (.35 + .4 * seg(p, .56, .76) - .6 * dive).toFixed(3);
 
-    // Cinematic easing curve: smooth acceleration into the laptop
-    const easedZoom = Math.pow(p, 1.8);
-    const scale = 1 + (origin.maxScale - 1) * easedZoom;
+    // Title
+    const tOut = seg(p, .05, .13);
+    title.style.opacity = (1 - tOut).toFixed(3);
+    title.style.transform = `translateY(${(-40 * tOut).toFixed(1)}px) scale(${(1 + .08 * tOut).toFixed(4)})`;
+    title.style.filter = tOut > 0 ? `blur(${(tOut * 10).toFixed(1)}px)` : 'none';
 
-    // Target position moves laptop center smoothly towards viewport center (50%, 50%)
-    const targetX = (origin.x0 + easedZoom * (0.5 - origin.x0)) * vw;
-    const targetY = (origin.y0 + easedZoom * (0.5 - origin.y0)) * vh;
+    // Chapters
+    const W = [[.15,.34],[.37,.54],[.57,.74],[.77,.86]];
+    chapters.forEach((el, i) => {
+      const o = win(p, W[i][0], W[i][1], .025);
+      const local = seg(p, W[i][0], W[i][1]);
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = `translateY(${((1 - o) * 30).toFixed(1)}px)`;
+      el.style.setProperty('--fill', (easeInOut(local) * 100).toFixed(1) + '%');
+    });
 
-    const tx = targetX - scale * origin.x0 * vw;
-    const ty = targetY - scale * origin.y0 * vh;
+    // HUD
+    const hud = seg(p, .1, .16) * (1 - seg(p, .86, .92));
+    if (stepsWrap) stepsWrap.style.opacity = hud.toFixed(3);
+    const bounds = [[.14,.36],[.36,.56],[.56,.76],[.76,.9]];
+    steps.forEach((el, i) => {
+      const f = seg(p, bounds[i][0], bounds[i][1]);
+      el.style.setProperty('--f', f.toFixed(3));
+      el.classList.toggle('on', p >= bounds[i][0] && p < bounds[i][1] + (i === 3 ? 1 : 0));
+    });
+    if (count) count.innerHTML = `<b>${String(Math.round(p * 100)).padStart(3, '0')}</b> / 100`;
+    const hudEls = stage.querySelector('.ix-hud');
+    if (hudEls) hudEls.style.opacity = (1 - seg(p, .86, .93)).toFixed(3);
 
-    frame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-
-    // Prompt badge ("Scroll to explore") fades smoothly on scroll
+    // Prompt + sound button
     if (prompt) {
-      const promptOpacity = Math.max(0, 1 - p * 5.0);
-      prompt.style.opacity = promptOpacity.toFixed(3);
-      prompt.style.transform = 'translateX(-50%)';
-      prompt.style.pointerEvents = promptOpacity <= 0.05 ? 'none' : 'auto';
+      const o = Math.max(0, 1 - p * 16);
+      prompt.style.opacity = o.toFixed(3);
+      prompt.style.pointerEvents = o <= .05 ? 'none' : 'auto';
     }
-
-    // Sound toggle fades during deep zoom
     if (soundToggle) {
-      const soundOpacity = Math.max(0, 1 - p * 3.5);
-      soundToggle.style.opacity = soundOpacity.toFixed(3);
-      soundToggle.style.pointerEvents = soundOpacity <= 0.05 ? 'none' : 'auto';
+      const o = 1 - seg(p, .84, .9);
+      soundToggle.style.opacity = o.toFixed(3);
+      soundToggle.style.pointerEvents = o <= .05 ? 'none' : 'auto';
     }
 
-    // Smooth audio volume fade during zoom transition
-    if (userAudioEnabled && !video.muted) {
-      if (p > 0.70) {
-        const audioVol = Math.max(0, 1 - (p - 0.70) / 0.25);
-        video.volume = audioVol;
+    // Dive ends in the page colour, then the stage dissolves to reveal the real hero
+    if (fadeOverlay) fadeOverlay.style.opacity = easeInOut(seg(p, .87, .93)).toFixed(3);
+    stage.style.opacity = (1 - seg(p, .94, .995)).toFixed(3);
+    stage.classList.toggle('is-passed', p >= .995);
+    if (header) header.classList.toggle('intro-hidden', p < .9);
+
+    audioFollow(p);
+    starState.p = p;
+  }
+
+  // ---------- canvas: 3D starfield + perspective blueprint grid ----------
+  const starState = { p:0, speed:0 };
+  let W = 0, H = 0, dpr = 1, stars = [];
+  function resizeCanvas(){
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = W < 700 ? 240 : 520;
+    stars = Array.from({ length:n }, () => newStar(true));
+  }
+  function newStar(anyDepth){
+    return { x:(Math.random() * 2 - 1) * 1.6, y:(Math.random() * 2 - 1) * 1.1,
+      z: anyDepth ? Math.random() * 4 + .2 : 4.2, pink: Math.random() < .28, px:null, py:null };
+  }
+  function drawCanvas(dt){
+    const p = starState.p;
+    ctx2d.clearRect(0, 0, W, H);
+    const cx = W / 2 + mx * -18, cy = H / 2 + my * -12, f = Math.min(W, H) * .9;
+    // speed: idle drift + scroll velocity + warp during the dive
+    const warp = seg(p, .78, .95);
+    const target = .08 + Math.min(1.6, scrollVel * 60) + warp * 2.2;
+    starState.speed += (target - starState.speed) * .08;
+    const v = starState.speed * dt * .001;
+    const fadeAll = 1 - seg(p, .9, .98);
+
+    // grid floor (strongest during Structure)
+    const gridA = (.18 + .5 * win(p, .36, .55, .05)) * (1 - seg(p, .76, .86)) * fadeAll;
+    if (gridA > .01) {
+      const horizon = cy + H * .08, floorY = 1;
+      const off = (p * 40 + performance.now() * .00008) % 1;
+      ctx2d.lineWidth = 1;
+      for (let i = 0; i < 18; i++) {                       // depth lines
+        const z = (i + 1 - off) * .45;
+        const sy = cy + floorY / z * f * .5;
+        if (sy < horizon || sy > H) continue;
+        const a = gridA * clamp(1 - z / 8) * .9;
+        ctx2d.strokeStyle = `rgba(238,6,97,${a.toFixed(3)})`;
+        ctx2d.beginPath(); ctx2d.moveTo(0, sy); ctx2d.lineTo(W, sy); ctx2d.stroke();
+      }
+      for (let k = -14; k <= 14; k++) {                    // converging lines
+        const x = k * .55;
+        const x1 = cx + x / .35 * f * .5, y1 = cy + floorY / .35 * f * .5;
+        const x2 = cx + x / 9 * f * .5,   y2 = cy + floorY / 9 * f * .5;
+        const g = ctx2d.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, `rgba(238,6,97,${(gridA * .7).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(238,6,97,0)');
+        ctx2d.strokeStyle = g;
+        ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+      }
+    }
+
+    // stars
+    for (const s of stars) {
+      s.z -= v;
+      if (s.z <= .15) { Object.assign(s, newStar(false)); continue; }
+      const sx = cx + s.x / s.z * f * .5, sy = cy + s.y / s.z * f * .5;
+      if (sx < -50 || sx > W + 50 || sy < -50 || sy > H + 50) { Object.assign(s, newStar(false)); continue; }
+      const near = clamp(1 - s.z / 4.2);
+      const a = (.15 + near * .85) * fadeAll;
+      const r = .4 + near * 1.6;
+      const col = s.pink ? `rgba(255,61,130,${a.toFixed(3)})` : `rgba(255,255,255,${(a * .85).toFixed(3)})`;
+      if (s.px !== null && starState.speed > .5) {           // streaks when moving fast
+        ctx2d.strokeStyle = col; ctx2d.lineWidth = r;
+        ctx2d.beginPath(); ctx2d.moveTo(s.px, s.py); ctx2d.lineTo(sx, sy); ctx2d.stroke();
       } else {
-        video.volume = 1;
+        ctx2d.fillStyle = col;
+        ctx2d.beginPath(); ctx2d.arc(sx, sy, r, 0, Math.PI * 2); ctx2d.fill();
       }
-    }
-
-    // Bloom effect around laptop screen as camera zooms close
-    if (bloom) {
-      let bloomOpacity = 0;
-      if (p > 0.35 && p < 0.88) {
-        bloomOpacity = Math.sin(((p - 0.35) / 0.53) * Math.PI) * 0.75;
-      }
-      bloom.style.opacity = bloomOpacity.toFixed(3);
-    }
-
-    // Smooth blackout fade overlay
-    if (fadeOverlay) {
-      let fadeOpacity = 0;
-      if (p > 0.65) {
-        fadeOpacity = Math.min(1, (p - 0.65) / 0.28);
-      }
-      fadeOverlay.style.opacity = fadeOpacity.toFixed(3);
-    }
-
-    // Video frame dissolves smoothly into the real portfolio
-    if (p > 0.75) {
-      const videoOpacity = Math.max(0, 1 - (p - 0.75) / 0.22);
-      frame.style.opacity = videoOpacity.toFixed(3);
-    } else {
-      frame.style.opacity = '1';
-    }
-
-    // Hide stage when completely passed so it never blocks portfolio interactions
-    if (p >= 0.99) {
-      stage.classList.add('is-passed');
-    } else {
-      stage.classList.remove('is-passed');
-    }
-
-    // Navbar visibility
-    if (header) {
-      if (p < 0.85) {
-        header.classList.add('intro-hidden');
-      } else {
-        header.classList.remove('intro-hidden');
-      }
+      s.px = sx; s.py = sy;
     }
   }
 
-  window.addEventListener('scroll', updateTarget, { passive: true });
-  window.addEventListener('resize', () => {
-    layoutLaptopWrapper();
-    updateTarget();
-  }, { passive: true });
+  // ---------- ambient soundtrack (Web Audio, generated; off by default) ----------
+  let ac = null, master = null, filter = null, soundOn = false;
+  function buildAudio(){
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0;
+    filter = ac.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 700; filter.Q.value = .6;
+    const verb = ac.createDelay(1.5); verb.delayTime.value = .38;
+    const fb = ac.createGain(); fb.gain.value = .35;
+    verb.connect(fb); fb.connect(verb);
+    filter.connect(master); filter.connect(verb); verb.connect(master);
+    master.connect(ac.destination);
+    [110, 164.81, 220, 246.94, 329.63].forEach((fq, i) => {   // A minor add9 pad
+      [-6, 6].forEach(det => {
+        const o = ac.createOscillator(); o.type = i < 2 ? 'sine' : 'triangle';
+        o.frequency.value = fq; o.detune.value = det;
+        const g = ac.createGain(); g.gain.value = (i < 2 ? .16 : .06);
+        const lfo = ac.createOscillator(); lfo.frequency.value = .05 + i * .021;
+        const lg = ac.createGain(); lg.gain.value = g.gain.value * .6;
+        lfo.connect(lg); lg.connect(g.gain);
+        o.connect(g); g.connect(filter); o.start(); lfo.start();
+      });
+    });
+  }
+  function audioFollow(p){
+    if (!ac || !soundOn) return;
+    const now = ac.currentTime;
+    filter.frequency.setTargetAtTime(500 + 2600 * seg(p, .1, .8), now, .4);
+    master.gain.setTargetAtTime(.22 * (1 - seg(p, .84, .97)), now, .3);
+  }
+  function updateSoundUI(on){
+    if (!soundToggle) return;
+    soundToggle.classList.toggle('is-playing', on);
+    soundToggle.classList.toggle('is-muted', !on);
+    soundToggle.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+    soundToggle.setAttribute('title', on ? 'Sound: On' : 'Sound: Off');
+    if (soundStateText) soundStateText.textContent = on ? 'ON' : 'OFF';
+  }
+  function toggleSound(e){
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    try {
+      if (!ac) buildAudio();
+      soundOn = !soundOn;
+      if (soundOn) { ac.resume(); audioFollow(currentP); }
+      else master.gain.setTargetAtTime(0, ac.currentTime, .15);
+      updateSoundUI(soundOn);
+    } catch (err) { soundOn = false; updateSoundUI(false); }
+  }
+  if (soundToggle) soundToggle.addEventListener('click', toggleSound);
 
-  // Initial call
-  layoutLaptopWrapper();
-  updateTarget();
+  // ---------- loop ----------
+  let targetP = 0, currentP = 0, lastT = performance.now(), scrollVel = 0, lastTarget = 0;
+  function readScroll(){
+    const max = track.offsetHeight - window.innerHeight;
+    targetP = max <= 0 ? 1 : clamp(window.scrollY / max);
+  }
+  function frame(t){
+    const dt = Math.min(64, t - lastT); lastT = t;
+    readScroll();
+    scrollVel += (Math.abs(targetP - lastTarget) - scrollVel) * .2; lastTarget = targetP;
+    currentP += (targetP - currentP) * .1;
+    if (Math.abs(targetP - currentP) < .0004) currentP = targetP;
+    if (currentP < .995 || targetP < .995) {           // stage still visible: animate
+      render(currentP, t);
+      drawCanvas(dt);
+    } else if (!stage.classList.contains('is-passed')) {
+      render(currentP, t);
+    }
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', () => { resizeCanvas(); Object.values(panelEls).forEach(P => { P.w = P.el.offsetWidth; P.h = P.el.offsetHeight; }); }, { passive:true });
+  resizeCanvas();
+  readScroll(); currentP = targetP;
+  requestAnimationFrame(frame);
 })();
 
 /* =========================================================================
