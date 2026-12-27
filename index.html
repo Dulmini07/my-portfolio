@@ -167,7 +167,7 @@ header.intro-hidden{
    Pure CSS 3D + a canvas starfield/grid; no libraries. Always dark.
    ========================================================================= */
 .cinematic-track{
-  position:relative; width:100%; height:560vh; margin-bottom:-100vh;
+  position:relative; width:100%; height:300vh; margin-bottom:-100vh;
   background:transparent; pointer-events:none; z-index:20;
 }
 .cinematic-stage{
@@ -208,30 +208,11 @@ header.intro-hidden{
 }
 .ix-panel.ix-main{ will-change:auto; } /* keeps the text sharp while it scales up */
 .ix-layer{ position:absolute; inset:0; border-radius:inherit; overflow:hidden; }
-.ix-wire{
-  border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.018);
-  box-shadow:0 0 0 1px rgba(238,6,97,.05), inset 0 0 40px rgba(238,6,97,.04);
-}
-.ix-wire i{ position:absolute; display:block; border-radius:4px; background:rgba(255,255,255,.13); }
-.ix-wire i.o{ background:none; border:1px dashed rgba(255,255,255,.32); }
-.ix-wire i.c{ border-radius:50%; }
-.ix-wire .ix-x{ position:absolute; inset:0; }
-.ix-wire .ix-x::before,.ix-wire .ix-x::after{
-  content:''; position:absolute; left:50%; top:50%; width:140%; height:1px; background:rgba(255,255,255,.12);
-  transform:translate(-50%,-50%) rotate(var(--a,32deg));
-}
-.ix-wire .ix-x::after{ --a:-32deg; }
 .ix-hifi{
   background:linear-gradient(160deg,#17131B 0%,#0E0C11 100%); border:1px solid rgba(255,255,255,.08);
   box-shadow:0 40px 90px -40px rgba(0,0,0,.9), 0 0 60px -20px rgba(238,6,97,.25);
-  opacity:0; font-family:var(--font-body); color:#F2F0F4;
+  font-family:var(--font-body); color:#F2F0F4;
 }
-.ix-label{
-  position:absolute; left:0; top:-26px; font:600 10px/1 var(--font-body); letter-spacing:2.2px;
-  text-transform:uppercase; color:rgba(255,255,255,.45); white-space:nowrap;
-}
-.ix-label b{ color:#FF3D82; font-weight:700; margin-right:6px; }
-
 /* Persona */
 .ix-persona{ width:260px; height:170px; }
 .ix-persona .ix-hifi{ padding:16px; }
@@ -245,11 +226,9 @@ header.intro-hidden{
 
 /* Sticky notes */
 .ix-notes{ width:250px; height:200px; border-radius:0; }
-.ix-notes .ix-wire, .ix-notes .ix-hifi{ border:0; background:none; box-shadow:none; overflow:visible; }
+.ix-notes .ix-hifi{ border:0; background:none; box-shadow:none; overflow:visible; }
 .ix-note{ position:absolute; width:116px; height:96px; border-radius:6px; padding:12px;
   font:italic 600 15px/1.15 'Cormorant Garamond', serif; color:#2A1620; box-shadow:0 18px 30px -14px rgba(0,0,0,.7); }
-.ix-wire .ix-note{ border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.02); box-shadow:none; }
-.ix-wire .ix-note i{ position:static; height:6px; margin:6px 0; }
 
 /* Chart */
 .ix-chart{ width:250px; height:165px; }
@@ -349,19 +328,19 @@ html[data-theme="light"] .ix-mport{ background:radial-gradient(circle at 50% 32%
 @keyframes ixFade{ to{ opacity:1; } }
 .ix-kicker{ opacity:0; animation:ixFade 1.2s .2s ease forwards; }
 
-.ix-chapter{
-  position:absolute; left:clamp(22px,6vw,96px); bottom:clamp(90px,15vh,150px); z-index:6; pointer-events:none;
-  opacity:0; max-width:min(520px,80vw);
-}
-.ix-chapter::before{ content:''; position:absolute; left:-12vw; right:-10vw; top:-40%; bottom:-40%; z-index:-1;
-  background:radial-gradient(ellipse at 30% 55%, rgba(5,4,7,.78), rgba(5,4,7,.45) 45%, transparent 72%); }
-.ix-chapter .ix-num{ font:600 12px var(--font-body); letter-spacing:3px; color:#FF3D82; display:flex; align-items:center; gap:12px; }
-.ix-chapter .ix-num::after{ content:''; width:46px; height:1px; background:rgba(255,61,130,.6); }
-.ix-chapter h2{ font:800 clamp(3rem,8.6vw,8.4rem)/.92 var(--font-display); letter-spacing:-.04em; margin:10px 0 14px;
-  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.55);
-  background:linear-gradient(90deg,#fff 0%,#fff var(--fill,0%),transparent var(--fill,0%)); -webkit-background-clip:text; background-clip:text; }
-.ix-chapter p{ font:400 clamp(.9rem,1.1vw,1.05rem)/1.55 var(--font-body); color:rgba(255,255,255,.68); }
-.ix-chapter p em{ font:italic 600 1.18em 'Cormorant Garamond', serif; color:#FF7AA8; }
+/* Caption under the arriving screen */
+.ix-caption{ position:absolute; left:50%; bottom:clamp(22px,3.6vh,36px); transform:translateX(-50%); z-index:6; pointer-events:none; opacity:0;
+  font:600 11px var(--font-body); letter-spacing:5px; text-transform:uppercase; color:rgba(255,255,255,.7);
+  display:flex; align-items:center; gap:16px; white-space:nowrap; }
+.ix-caption::before,.ix-caption::after{ content:''; width:clamp(30px,6vw,80px); height:1px; background:linear-gradient(90deg,transparent,rgba(255,61,130,.8)); }
+.ix-caption::after{ transform:scaleX(-1); }
+/* Light sweep across the portfolio screen */
+.ix-main .ix-sweep{ position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; z-index:3; }
+.ix-main .ix-sweep::before{ content:''; position:absolute; top:-30%; bottom:-30%; width:35%; left:var(--sweep,-60%);
+  transform:skewX(-18deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent); }
+/* Reflection under the screen */
+.ix-main .ix-reflect{ position:absolute; left:4%; right:4%; top:100%; height:60%; margin-top:14px; pointer-events:none; border-radius:14px;
+  background:linear-gradient(180deg, rgba(238,6,97,.16), transparent 70%); filter:blur(18px); opacity:.8; }
 
 /* HUD: corner marks, brand, chapter progress, counter */
 .ix-hud{ position:absolute; inset:0; z-index:7; pointer-events:none; }
@@ -373,11 +352,6 @@ html[data-theme="light"] .ix-mport{ background:radial-gradient(circle at 50% 32%
 .ix-brand{ position:absolute; top:36px; left:48px; font:700 1.25rem var(--font-display); letter-spacing:.5px; }
 .ix-brand b{ color:#EE0661; }
 .ix-brand small{ display:block; font:500 9.5px var(--font-body); letter-spacing:2.6px; text-transform:uppercase; color:rgba(255,255,255,.5); margin-top:5px; }
-.ix-steps{ position:absolute; left:50%; bottom:clamp(30px,5vh,46px); transform:translateX(-50%); display:flex; gap:clamp(10px,2.4vw,34px); opacity:0; }
-.ix-step{ font:600 10px var(--font-body); letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.38); display:flex; flex-direction:column; gap:9px; width:clamp(58px,9vw,120px); transition:color .4s ease; }
-.ix-step i{ display:block; height:2px; border-radius:2px; background:rgba(255,255,255,.14); overflow:hidden; position:relative; }
-.ix-step i::after{ content:''; position:absolute; inset:0; background:#EE0661; transform-origin:left; transform:scaleX(var(--f,0)); }
-.ix-step.on{ color:#fff; }
 .ix-count{ position:absolute; right:48px; bottom:clamp(30px,5vh,46px); font:600 11px var(--font-body); letter-spacing:2px; color:rgba(255,255,255,.5); font-variant-numeric:tabular-nums; }
 .ix-count b{ color:#fff; }
 .cinematic-fade-overlay{ position:absolute; inset:0; pointer-events:none; background:var(--bg); opacity:0; z-index:8; }
@@ -386,8 +360,6 @@ html[data-theme="light"] .ix-mport{ background:radial-gradient(circle at 50% 32%
   .ix-brand{ top:26px; left:28px; font-size:1.05rem; }
   .ix-brand small{ display:none; }
   .ix-count{ display:none; }
-  .ix-step{ font-size:8.5px; letter-spacing:1.2px; }
-  .ix-chapter{ bottom:96px; }
   .ix-corner{ display:none; }
   .ix-kicker{ letter-spacing:2.6px; gap:10px; }
   .ix-kicker::before,.ix-kicker::after{ width:18px; }
@@ -1481,7 +1453,7 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
      CINEMATIC INTRO — "FROM IDEA TO EXPERIENCE" (scroll-driven 3D journey)
      ============================================================ -->
 <div id="cinematic-track" class="cinematic-track">
-  <div id="cinematic-stage" class="cinematic-stage" aria-label="Intro: from idea to experience">
+  <div id="cinematic-stage" class="cinematic-stage" aria-label="Intro: shaping ideas into experiences">
     <canvas id="ixCanvas" class="ix-canvas" aria-hidden="true"></canvas>
     <div class="ix-aurora" id="ixAurora" aria-hidden="true"></div>
 
@@ -1491,17 +1463,6 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Research: persona -->
         <div class="ix-panel ix-persona" data-ix="persona">
-          <span class="ix-label"><b>01</b>Persona</span>
-          <div class="ix-layer ix-wire">
-            <i class="c" style="left:16px;top:16px;width:44px;height:44px"></i>
-            <i style="left:72px;top:20px;width:110px;height:10px"></i>
-            <i style="left:72px;top:38px;width:72px;height:7px"></i>
-            <i style="left:16px;top:78px;width:220px;height:7px"></i>
-            <i style="left:16px;top:92px;width:180px;height:7px"></i>
-            <i class="o" style="left:16px;top:122px;width:62px;height:20px;border-radius:20px"></i>
-            <i class="o" style="left:86px;top:122px;width:48px;height:20px;border-radius:20px"></i>
-            <i class="o" style="left:142px;top:122px;width:72px;height:20px;border-radius:20px"></i>
-          </div>
           <div class="ix-layer ix-hifi">
             <div class="ix-av">NP</div>
             <h6>Nethmi Perera</h6>
@@ -1513,12 +1474,6 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Research: affinity notes -->
         <div class="ix-panel ix-notes" data-ix="notes">
-          <span class="ix-label"><b>01</b>Insights</span>
-          <div class="ix-layer ix-wire">
-            <div class="ix-note" style="left:0;top:8px;transform:rotate(-5deg)"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i></div>
-            <div class="ix-note" style="left:128px;top:0;transform:rotate(4deg)"><i style="width:70%"></i><i style="width:85%"></i></div>
-            <div class="ix-note" style="left:62px;top:96px;transform:rotate(-2deg)"><i style="width:75%"></i><i style="width:55%"></i><i style="width:65%"></i></div>
-          </div>
           <div class="ix-layer ix-hifi">
             <div class="ix-note" style="left:0;top:8px;transform:rotate(-5deg);background:#FFE38A">"Too many steps to call for help"</div>
             <div class="ix-note" style="left:128px;top:0;transform:rotate(4deg);background:#FFB8CD">Needs to work one-handed</div>
@@ -1528,17 +1483,6 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Research: data -->
         <div class="ix-panel ix-chart" data-ix="chart">
-          <span class="ix-label"><b>01</b>Usability test</span>
-          <div class="ix-layer ix-wire">
-            <i style="left:16px;top:16px;width:90px;height:7px"></i>
-            <i style="left:16px;top:32px;width:60px;height:16px"></i>
-            <i class="o" style="left:16px;bottom:16px;width:28px;height:30px"></i>
-            <i class="o" style="left:52px;bottom:16px;width:28px;height:44px"></i>
-            <i class="o" style="left:88px;bottom:16px;width:28px;height:24px"></i>
-            <i class="o" style="left:124px;bottom:16px;width:28px;height:52px"></i>
-            <i class="o" style="left:160px;bottom:16px;width:28px;height:38px"></i>
-            <i class="o" style="left:196px;bottom:16px;width:28px;height:60px"></i>
-          </div>
           <div class="ix-layer ix-hifi">
             <small>Task success</small>
             <strong>92%<em>+38%</em></strong>
@@ -1548,16 +1492,6 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Structure: user flow -->
         <div class="ix-panel ix-flow" data-ix="flow">
-          <span class="ix-label"><b>02</b>User flow</span>
-          <div class="ix-layer ix-wire">
-            <i class="o" style="left:14px;top:40px;width:50px;height:30px;border-radius:8px"></i>
-            <i style="left:68px;top:55px;width:22px;height:1px"></i>
-            <i class="o" style="left:94px;top:40px;width:56px;height:30px;border-radius:8px"></i>
-            <i style="left:154px;top:55px;width:22px;height:1px"></i>
-            <i class="o" style="left:180px;top:40px;width:54px;height:30px;border-radius:8px"></i>
-            <i style="left:238px;top:55px;width:20px;height:1px"></i>
-            <i class="o" style="left:262px;top:40px;width:44px;height:30px;border-radius:8px"></i>
-          </div>
           <div class="ix-layer ix-hifi">
             <span class="ix-node">Home</span><span class="ix-arrow"></span>
             <span class="ix-node">Alert</span><span class="ix-arrow"></span>
@@ -1568,14 +1502,6 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Craft: components -->
         <div class="ix-panel ix-comps" data-ix="comps">
-          <span class="ix-label"><b>03</b>Components</span>
-          <div class="ix-layer ix-wire">
-            <i class="o" style="left:16px;top:16px;width:150px;height:34px;border-radius:30px"></i>
-            <i class="o" style="left:178px;top:22px;width:40px;height:22px;border-radius:20px"></i>
-            <i class="o" style="left:16px;top:62px;width:202px;height:34px;border-radius:10px"></i>
-            <i class="o" style="left:16px;top:110px;width:15px;height:15px"></i>
-            <i style="left:40px;top:114px;width:110px;height:7px"></i>
-          </div>
           <div class="ix-layer ix-hifi">
             <span class="ix-btn">Get started</span><span class="ix-toggle"></span>
             <span class="ix-input">Search places…</span>
@@ -1585,18 +1511,6 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Craft: phone -->
         <div class="ix-panel ix-phone" data-ix="phone">
-          <span class="ix-label"><b>03</b>Mobile UI</span>
-          <div class="ix-layer ix-wire">
-            <i style="left:50%;top:8px;width:54px;height:12px;transform:translateX(-50%);border-radius:10px"></i>
-            <i style="left:16px;top:34px;width:60px;height:7px"></i>
-            <i style="left:16px;top:48px;width:110px;height:12px"></i>
-            <i class="o c" style="left:50%;top:84px;width:104px;height:104px;transform:translateX(-50%)"></i>
-            <i class="o" style="left:16px;top:212px;width:66px;height:30px;border-radius:10px"></i>
-            <i class="o" style="left:92px;top:212px;width:66px;height:30px;border-radius:10px"></i>
-            <i class="o" style="left:16px;top:250px;width:66px;height:30px;border-radius:10px"></i>
-            <i class="o" style="left:92px;top:250px;width:66px;height:30px;border-radius:10px"></i>
-            <i style="left:16px;bottom:14px;width:142px;height:14px"></i>
-          </div>
           <div class="ix-layer ix-hifi">
             <span class="ix-notch"></span>
             <h6>Good evening</h6>
@@ -1609,20 +1523,7 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
 
         <!-- Experience: the portfolio itself -->
         <div class="ix-panel ix-main" data-ix="main">
-          <span class="ix-label"><b>04</b>The experience</span>
-          <div class="ix-layer ix-wire">
-            <i style="left:0;top:0;right:0;width:auto;height:26px;border-radius:0;background:rgba(255,255,255,.06)"></i>
-            <i style="left:34px;top:44px;width:70px;height:12px"></i>
-            <i style="left:400px;top:46px;width:240px;height:8px"></i>
-            <i style="left:34px;top:110px;width:300px;height:30px"></i>
-            <i style="left:34px;top:150px;width:240px;height:30px"></i>
-            <i style="left:34px;top:198px;width:150px;height:12px"></i>
-            <i style="left:34px;top:226px;width:260px;height:7px"></i>
-            <i style="left:34px;top:240px;width:230px;height:7px"></i>
-            <i class="o" style="left:34px;top:270px;width:90px;height:28px;border-radius:30px"></i>
-            <i class="o" style="left:132px;top:270px;width:90px;height:28px;border-radius:30px"></i>
-            <i class="o c" style="left:428px;top:96px;width:168px;height:168px"><span class="ix-x"></span></i>
-          </div>
+          <div class="ix-reflect"></div>
           <div class="ix-layer ix-hifi">
             <div class="ix-chrome"><i></i><i></i><i></i><span>dulmini.design</span></div>
             <div class="ix-mnav">Dulmini<b>.</b><span><em>Home</em><em>About</em><em>Work</em><em>Contact</em></span></div>
@@ -1635,6 +1536,7 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
               </div>
               <div class="ix-mport"><img src="profile-portrait.png" alt=""></div>
             </div>
+            <div class="ix-sweep" id="ixSweep"></div>
           </div>
         </div>
       </div>
@@ -1653,22 +1555,14 @@ html[data-theme="light"] .footer-col ul li a:hover{ color:var(--accent-1); }
       <p class="ix-sub">A journey through how I design, from the first question to the final pixel.</p>
     </div>
 
-    <!-- Chapters -->
-    <div class="ix-chapter" data-ch="0"><span class="ix-num">01 / 04</span><h2>Research</h2><p>It starts with people: <em>listening</em> before designing.</p></div>
-    <div class="ix-chapter" data-ch="1"><span class="ix-num">02 / 04</span><h2>Structure</h2><p>Flows, wireframes and information architecture that make <em>sense</em>.</p></div>
-    <div class="ix-chapter" data-ch="2"><span class="ix-num">03 / 04</span><h2>Craft</h2><p>Interfaces refined with care, down to the <em>last pixel</em>.</p></div>
-    <div class="ix-chapter" data-ch="3"><span class="ix-num">04 / 04</span><h2>Experience</h2><p>Products people <em>enjoy</em> using.</p></div>
+
+    <!-- Caption as the portfolio arrives -->
+    <div class="ix-caption" id="ixCaption"><span>Step inside</span></div>
 
     <!-- HUD -->
     <div class="ix-hud" aria-hidden="true">
       <span class="ix-corner tl"></span><span class="ix-corner tr"></span><span class="ix-corner bl"></span><span class="ix-corner br"></span>
       <div class="ix-brand">Dulmini<b>.</b><small>Portfolio · 2026</small></div>
-      <div class="ix-steps" id="ixSteps">
-        <span class="ix-step">Research<i></i></span>
-        <span class="ix-step">Structure<i></i></span>
-        <span class="ix-step">Craft<i></i></span>
-        <span class="ix-step">Experience<i></i></span>
-      </div>
       <div class="ix-count" id="ixCount"><b>000</b> / 100</div>
     </div>
 
@@ -2457,12 +2351,13 @@ for (let i = 0; i < 26; i++){
 }
 
 /* =========================================================================
-   CINEMATIC INTRO — "FROM IDEA TO EXPERIENCE" CONTROLLER
-   Scroll progress p (0..1) across the track drives everything:
-     0.00–0.13  title            0.14–0.35  01 Research (artefacts fly in, wireframes)
-     0.36–0.55  02 Structure     0.56–0.75  03 Craft (wireframes become hi-fi)
-     0.76–1.00  04 Experience: satellites fly past, the camera dives into the
-                portfolio screen, and the stage dissolves into the real hero.
+   CINEMATIC INTRO CONTROLLER
+   Scroll progress p (0..1) across the track drives one continuous shot:
+     0.00–0.18  title ("Shaping ideas into experiences") holds, then dissolves
+     0.10–0.50  the portfolio screen rises out of the dark, with UI fragments
+                drifting around it at different depths
+     0.50–0.88  the camera pushes deeper: fragments fly past, the screen fills
+                the view, and it fades through the page colour into the real hero
    ========================================================================= */
 (function(){
   const track = document.getElementById('cinematic-track');
@@ -2481,10 +2376,10 @@ for (let i = 0; i < 26; i++){
   const fadeOverlay = document.getElementById('cinematicFadeOverlay');
   const soundToggle = document.getElementById('cinematicSoundToggle');
   const soundStateText = soundToggle ? soundToggle.querySelector('.sound-toggle-state') : null;
-  const steps = [...document.querySelectorAll('#ixSteps .ix-step')];
-  const stepsWrap = document.getElementById('ixSteps');
   const count = document.getElementById('ixCount');
-  const chapters = [...stage.querySelectorAll('.ix-chapter')];
+  const caption = document.getElementById('ixCaption');
+  const sweep = document.getElementById('ixSweep');
+  const hudEl = stage.querySelector('.ix-hud');
   const canvas = document.getElementById('ixCanvas');
   const ctx2d = canvas.getContext('2d');
 
@@ -2497,20 +2392,20 @@ for (let i = 0; i < 26; i++){
   const easeIn = t => t * t * t;
   const win = (p, a, b, f=.03) => Math.min(seg(p, a - f, a), 1 - seg(p, b, b + f)); // fade in/out window
 
-  // ---------- 3D panel choreography (design space ~1280x800, origin at centre) ----------
-  // s = scattered (Research), a = aligned composition (Structure/Craft)
+  // ---------- 3D choreography (design space ~1320x860, origin at centre) ----------
+  // Fragments settle around the screen at [x, y, z, rx, ry] and arrive at time `in`
   const PANELS = {
-    persona: { s:[-430,-170,-200,  8, 25,-4], a:[-470,-185,  60, 0, 16, 0], in:.14 },
-    notes:   { s:[ 410,-190,-360, 10,-28, 6], a:[ 470,-215, -40, 0,-16, 0], in:.16 },
-    chart:   { s:[-390, 190,-150,-10, 22, 3], a:[-480, 175, -20, 0, 16, 0], in:.18 },
-    flow:    { s:[ 360, 210,-120, -8,-20,-3], a:[   0, 300,  80,-14, 0, 0], in:.20 },
-    comps:   { s:[ -70,-250,-820, 14, 10,-6], a:[   0,-305, -60, 12, 0, 0], in:.22 },
-    phone:   { s:[  90,  10,-620,  4,-12, 8], a:[ 440, 115, 140, 0,-20, 0], in:.24 },
+    persona: { a:[-500,-190,  -60, 4, 18], in:.16 },
+    notes:   { a:[ 500,-225, -180, 6,-18], in:.19 },
+    chart:   { a:[-520, 180,  -10,-4, 16], in:.22 },
+    flow:    { a:[  20, 268,  120,-14, 0], in:.25 },
+    comps:   { a:[ -40,-310, -140, 12, 4], in:.21 },
+    phone:   { a:[ 460, 120,  180, 0,-22], in:.24 },
   };
   const panelEls = {};
   stage.querySelectorAll('.ix-panel').forEach(el => {
     panelEls[el.dataset.ix] = {
-      el, wire: el.querySelector('.ix-wire'), hifi: el.querySelector('.ix-hifi'),
+      el,
       w: el.offsetWidth, h: el.offsetHeight
     };
   });
@@ -2536,111 +2431,82 @@ for (let i = 0; i < 26; i++){
       `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
     P.el.style.opacity = op.toFixed(3);
   }
-  function setHifi(id, h){
-    const P = panelEls[id]; if (!P) return;
-    P.wire.style.opacity = (1 - h).toFixed(3);
-    P.hifi.style.opacity = h.toFixed(3);
-  }
 
   function render(p, t){
     const { s, spread, vw, vh } = viewScale();
     mx += (mouseX - mx) * .05; my += (mouseY - my) * .05;
-    const dive = seg(p, .78, .97);
-    const calm = 1 - easeInOut(seg(p, .76, .86));            // camera drift and parallax settle before the dive
+    const dive = seg(p, .52, .86);
+    const settle = easeInOut(seg(p, .42, .6));             // tilt and parallax calm down before the dive
 
-    // Camera: slow push-in, gentle drift, mouse parallax
-    const push = lerp(0, 140, easeInOut(seg(p, .14, .76)));
-    const camRY = (Math.sin(t * .00022) * 4 + mx * 5) * calm;
-    const camRX = (Math.cos(t * .00018) * 2 - my * 3.5) * calm + lerp(6, 0, seg(p, .14, .5)) * calm;
+    // Camera: gentle drift and mouse parallax, slow push-in
+    const push = lerp(0, 120, easeInOut(seg(p, .1, .55)));
+    const camRY = (Math.sin(t * .00022) * 3 + mx * 5) * (1 - settle);
+    const camRX = (Math.cos(t * .00018) * 1.6 - my * 3.5) * (1 - settle);
     camera.style.transform = `scale(${s.toFixed(4)}) translateZ(${push.toFixed(1)}px) rotateX(${camRX.toFixed(2)}deg) rotateY(${camRY.toFixed(2)}deg)`;
 
-    // Satellites
-    const toAlign = easeInOut(seg(p, .36, .53));
-    const exit = easeIn(seg(p, .76, .9));
+    // Fragments: rise from depth, drift, then fly past the camera
+    const exit = easeIn(seg(p, .5, .72));
     order.forEach((id, i) => {
-      const c = PANELS[id];
-      const appear = easeOut(seg(p, c.in, c.in + .12));
-      const fl = Math.sin(t * .0011 + i * 1.7);                // idle float
-      const S = c.s, A = c.a;
-      let x = lerp(S[0], A[0], toAlign) * spread;
-      let y = lerp(S[1], A[1], toAlign);
-      let z = lerp(S[2], A[2], toAlign);
-      let rx = lerp(S[3], A[3], toAlign) + fl * 1.6;
-      let ry = lerp(S[4], A[4], toAlign) + fl * 2.2;
-      let rz = lerp(S[5], A[5], toAlign);
-      y += fl * 9 * (1 - exit);
-      // fly in from deep space
-      x = lerp(x * .25, x, appear); y = lerp(y * .25, y, appear); z = lerp(-2600, z, appear);
-      rz = lerp(rz + (i % 2 ? 40 : -40), rz, appear);
-      // fly out past the camera
+      const c = PANELS[id], A = c.a;
+      const appear = easeOut(seg(p, c.in, c.in + .2));
+      const fl = Math.sin(t * .0011 + i * 1.7);
+      let x = A[0] * spread, y = A[1] + fl * 9 * (1 - exit), z = A[2];
+      let rx = A[3] + fl * 1.6, ry = A[4] + fl * 2.2, rz = 0;
+      x = lerp(x * .35, x, appear); y = lerp(y * .35, y, appear); z = lerp(-2400, z, appear);
+      rz = lerp(i % 2 ? 24 : -24, 0, appear);
       x = lerp(x, x * 2.6, exit); y = lerp(y, y * 2.6, exit); z = lerp(z, z + 1100, exit);
-      const op = appear * (1 - seg(p, .8, .9));
-      placePanel(id, x, y, z, rx, ry, rz, 1, op);
-      setHifi(id, easeInOut(seg(p, .56 + i * .018, .66 + i * .018)));
+      placePanel(id, x, y, z, rx, ry, rz, 1, appear * (1 - seg(p, .56, .7)) * .92);
     });
 
-    // Main screen: arrives during Structure, becomes hi-fi in Craft, then the camera dives in
-    const mAppear = easeOut(seg(p, .34, .5));
+    // The portfolio screen: rises tilted out of the dark, squares up, then the camera dives in
+    const mAppear = easeOut(seg(p, .1, .46));
     const flM = Math.sin(t * .0009) * (1 - dive);
-    let mz = lerp(-1500, 0, mAppear);
-    let mrx = lerp(14, 5, mAppear) * (1 - easeInOut(seg(p, .76, .86))) + flM * .8;
-    let mry = lerp(-18, -7, mAppear) * (1 - easeInOut(seg(p, .76, .86))) + flM * 1.2;
-    // scale needed for the 680x425 screen to fill the viewport (undoing camera scale and push)
-    const persp = 1400, pushNow = push;
-    const depthGain = persp / (persp - pushNow);
+    const mz = lerp(-1900, 0, mAppear);
+    const mrx = lerp(22, 7, mAppear) * (1 - settle) + flM * .8;
+    const mry = lerp(-26, -9, mAppear) * (1 - settle) + flM * 1.2;
+    const mrz = lerp(-4, 0, mAppear);
+    const depthGain = 1400 / (1400 - push);
     const fill = Math.max(vw / (680 * s * depthGain), vh / (425 * s * depthGain)) * 1.02;
     const msc = lerp(1, fill, easeInOut(dive));
-    placePanel('main', 0, flM * 6, mz, mrx, mry, 0, msc, mAppear);
-    setHifi('main', easeInOut(seg(p, .58, .7)));
-    if (halo) halo.style.opacity = (seg(p, .5, .7) * (1 - dive)).toFixed(3);
-    if (aurora) aurora.style.opacity = (.35 + .4 * seg(p, .56, .76) - .6 * dive).toFixed(3);
+    placePanel('main', 0, flM * 6 + lerp(60, 0, mAppear), mz, mrx, mry, mrz, msc, mAppear);
+    if (sweep) sweep.style.setProperty('--sweep', lerp(-60, 140, easeInOut(seg(p, .3, .56))).toFixed(1) + '%');
+    if (halo) halo.style.opacity = (seg(p, .2, .45) * (1 - dive)).toFixed(3);
+    if (aurora) aurora.style.opacity = (.35 + .35 * seg(p, .2, .5) - .7 * dive).toFixed(3);
 
-    // Title
-    const tOut = seg(p, .05, .13);
+    // Title (unchanged look): holds, then dissolves forward
+    const tOut = seg(p, .06, .18);
     title.style.opacity = (1 - tOut).toFixed(3);
     title.style.transform = `translateY(${(-40 * tOut).toFixed(1)}px) scale(${(1 + .08 * tOut).toFixed(4)})`;
     title.style.filter = tOut > 0 ? `blur(${(tOut * 10).toFixed(1)}px)` : 'none';
 
-    // Chapters
-    const W = [[.15,.34],[.37,.54],[.57,.74],[.77,.86]];
-    chapters.forEach((el, i) => {
-      const o = win(p, W[i][0], W[i][1], .025);
-      const local = seg(p, W[i][0], W[i][1]);
-      el.style.opacity = o.toFixed(3);
-      el.style.transform = `translateY(${((1 - o) * 30).toFixed(1)}px)`;
-      el.style.setProperty('--fill', (easeInOut(local) * 100).toFixed(1) + '%');
-    });
+    // "Step inside" caption while the screen settles
+    if (caption) {
+      const o = win(p, .3, .5, .06);
+      caption.style.opacity = o.toFixed(3);
+      caption.style.letterSpacing = (5 + 3 * seg(p, .24, .56)).toFixed(2) + 'px';
+    }
 
     // HUD
-    const hud = seg(p, .1, .16) * (1 - seg(p, .86, .92));
-    if (stepsWrap) stepsWrap.style.opacity = hud.toFixed(3);
-    const bounds = [[.14,.36],[.36,.56],[.56,.76],[.76,.9]];
-    steps.forEach((el, i) => {
-      const f = seg(p, bounds[i][0], bounds[i][1]);
-      el.style.setProperty('--f', f.toFixed(3));
-      el.classList.toggle('on', p >= bounds[i][0] && p < bounds[i][1] + (i === 3 ? 1 : 0));
-    });
     if (count) count.innerHTML = `<b>${String(Math.round(p * 100)).padStart(3, '0')}</b> / 100`;
-    const hudEls = stage.querySelector('.ix-hud');
-    if (hudEls) hudEls.style.opacity = (1 - seg(p, .86, .93)).toFixed(3);
+    if (hudEl) hudEl.style.opacity = (1 - seg(p, .66, .78)).toFixed(3);
 
     // Prompt + sound button
     if (prompt) {
-      const o = Math.max(0, 1 - p * 16);
+      const o = Math.max(0, 1 - p * 14);
       prompt.style.opacity = o.toFixed(3);
       prompt.style.pointerEvents = o <= .05 ? 'none' : 'auto';
     }
     if (soundToggle) {
-      const o = 1 - seg(p, .84, .9);
+      const o = 1 - seg(p, .68, .76);
       soundToggle.style.opacity = o.toFixed(3);
       soundToggle.style.pointerEvents = o <= .05 ? 'none' : 'auto';
     }
 
     // Dive ends in the page colour, then the stage dissolves to reveal the real hero
-    if (fadeOverlay) fadeOverlay.style.opacity = easeInOut(seg(p, .87, .93)).toFixed(3);
-    stage.style.opacity = (1 - seg(p, .94, .995)).toFixed(3);
+    if (fadeOverlay) fadeOverlay.style.opacity = easeInOut(seg(p, .8, .88)).toFixed(3);
+    stage.style.opacity = (1 - seg(p, .9, .995)).toFixed(3);
     stage.classList.toggle('is-passed', p >= .995);
-    if (header) header.classList.toggle('intro-hidden', p < .9);
+    if (header) header.classList.toggle('intro-hidden', p < .86);
 
     audioFollow(p);
     starState.p = p;
@@ -2666,14 +2532,14 @@ for (let i = 0; i < 26; i++){
     ctx2d.clearRect(0, 0, W, H);
     const cx = W / 2 + mx * -18, cy = H / 2 + my * -12, f = Math.min(W, H) * .9;
     // speed: idle drift + scroll velocity + warp during the dive
-    const warp = seg(p, .78, .95);
+    const warp = seg(p, .52, .84);
     const target = .08 + Math.min(1.6, scrollVel * 60) + warp * 2.2;
     starState.speed += (target - starState.speed) * .08;
     const v = starState.speed * dt * .001;
-    const fadeAll = 1 - seg(p, .9, .98);
+    const fadeAll = 1 - seg(p, .84, .95);
 
     // grid floor (strongest during Structure)
-    const gridA = (.18 + .5 * win(p, .36, .55, .05)) * (1 - seg(p, .76, .86)) * fadeAll;
+    const gridA = (.18 + .3 * seg(p, .12, .4)) * (1 - seg(p, .5, .66)) * fadeAll;
     if (gridA > .01) {
       const horizon = cy + H * .08, floorY = 1;
       const off = (p * 40 + performance.now() * .00008) % 1;
@@ -2745,8 +2611,8 @@ for (let i = 0; i < 26; i++){
   function audioFollow(p){
     if (!ac || !soundOn) return;
     const now = ac.currentTime;
-    filter.frequency.setTargetAtTime(500 + 2600 * seg(p, .1, .8), now, .4);
-    master.gain.setTargetAtTime(.22 * (1 - seg(p, .84, .97)), now, .3);
+    filter.frequency.setTargetAtTime(500 + 2600 * seg(p, .08, .7), now, .4);
+    master.gain.setTargetAtTime(.22 * (1 - seg(p, .74, .9)), now, .3);
   }
   function updateSoundUI(on){
     if (!soundToggle) return;
