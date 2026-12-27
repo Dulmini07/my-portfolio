@@ -36,15 +36,17 @@ profile-portrait.png               # hero portrait
 **Markup, top to bottom:**
 1. `#loader`, progress bar, custom cursor, particles.
 2. `<header id="header">`: logo, `.nav-links`, and `.header-actions`, which holds the navbar theme toggle and the hamburger.
-3. `#cinematic-track` / `#cinematic-stage`: the scroll-driven cinematic intro. It replaced the café video intro, and it is built with pure CSS 3D panels plus a `<canvas>` starfield and grid, with no libraries or video. The track is 300vh tall, about two screens of scrolling. Scroll progress `p` drives one continuous shot:
-   - **0–0.18 title:** "Shaping ideas into *experiences*". Dulmini likes this part; keep it as it is.
-   - **0.10–0.50:** the portfolio screen rises tilted out of the dark, with a light sweep and reflection. Hi-fi UI fragments (persona, insight notes, test results, user flow, components, phone) drift around it at different depths, and a "Step inside" caption appears.
-   - **0.50–0.88:** the camera pushes deeper. The fragments fly past, the screen fills the view, and it fades through the page colour into the real hero.
-   - Fragment positions are in the `PANELS` table in the controller script.
-   - The screen's mini hero uses theme variables, so it matches light mode too.
+3. `#cinematic-track` / `#cinematic-stage`: the scroll-driven cinematic intro, built with no libraries or video. The track is 300vh tall, about two screens of scrolling. Scroll progress `p` drives one shot, **"through the o"**:
+   - **0–0.06 title:** "Shaping ideas into *experiences*" over a canvas starfield. Dulmini loves this part; keep it.
+   - **0.06–0.90:**
+     - The title scales up around the **o in "into"** (`#ixO`), whose counter opens as a glowing portal (`#ixPortal`).
+     - Through the portal you see a live copy of the real hero (`#ixReveal`, cloned from `#home` by the script, with its typed role mirrored).
+     - The other letters fade, the o's rim turns dark raspberry and then melts away, and the stars warp out of the portal.
+   - **0.90–1:** the portal has filled the screen. At the end the stage is removed over the identical real hero, so the swap is invisible.
+   - The portal centre comes from Outfit 800 metrics: .287em right and .7525em down from the o's box, radius .093em, in `measure()`. If the headline font changes, re-measure these numbers.
    - Sound: "Sound on" plays an ambient pad generated with Web Audio, so there is no audio file.
-   - The intro always stays dark. Mouse movement adds parallax.
-   - Dulmini rejected an earlier four-chapter version (Research, Structure, Craft, Experience) as too much scrolling.
+   - The intro always stays dark, but the portal shows the light hero in light mode.
+   - Earlier versions Dulmini rejected: four chapters (Research/Structure/Craft/Experience, too much scrolling) and a floating portfolio screen with UI fragments (not different enough).
 4. `#home` (hero): the theme switch, "Hi, I'm Dulmini Abeyweera", the typing role line, CTAs and the portrait.
 5. `#about`, `#experience`, `#skills`, `#tools`, `#projects`, `#services` (carousel), `#certificates`, `#contact`, then the footer and `#backToTop`.
 
@@ -106,7 +108,7 @@ profile-portrait.png               # hero portrait
 
 9. **Alternating section tones (tried, then removed).** Two light-mode background tones per section were tried. Dulmini preferred the single paper background (`--bg` `#F7F5F2`) for every section, so keep it that way.
 
-10. **New cinematic intro.** It replaced the café video intro, first as four chapters and then as one shorter continuous shot. See item 3 under "Page structure".
+10. **New cinematic intro, "through the o".** It replaced the café video intro, after two earlier versions. See item 3 under "Page structure".
 
 ## Open ideas and to-dos
 
